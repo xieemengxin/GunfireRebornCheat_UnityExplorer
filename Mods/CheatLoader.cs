@@ -1,0 +1,96 @@
+﻿using Game;
+using GuGuMod.Mods.common;
+using GuGuMod.UI;
+using GuGuMod.UI.Panels;
+using HarmonyLib;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.Injection;
+using Ludiq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static Il2CppSystem.TimeZoneInfo;
+
+namespace GuGuMod.Mods
+{
+    class CheatLoader
+    {
+        /**
+         *  初始化所有的作弊模块
+         */
+        internal static void Init()
+        {
+
+            // 获取当前程序集（或指定 DLL）
+            Assembly assembly = Assembly.GetExecutingAssembly(); // 或 Assembly.LoadFrom("YourMod.dll")
+
+            // 获取所有继承自 BaseMod 的类型
+            var modTypes = assembly.GetTypes()
+                .Where(t => t.IsSubclassOf(typeof(BaseMod)) && !t.IsAbstract)
+                .ToList();
+
+            // 遍历并创建 GameObject 和组件
+            foreach (Type modType in modTypes)
+            {
+
+
+                // 2. 动态添加组件
+                ClassInjector.RegisterTypeInIl2Cpp(modType);
+
+               
+            }
+
+            GuGuCore.Harmony.PatchAll();
+
+        }
+
+
+        //注入脚本
+        [HarmonyPatch(typeof(MainManager), "Start")]
+        class ModuleLoader
+        {
+            static void Prefix()
+            {
+                DataHelper.HeroData.GetInstance().Init();
+                BepInPluginLoader.Log.LogWarning($"------初始化Hero界面-----{DataHelper.HeroData.GetInstance().m_HeroData.count}");
+               
+                HeroPanel heroPanel =  UIManager.GetPanel<HeroPanel>(UIManager.Panels.Heros);
+                heroPanel.RefreshAllHeroSection(DataHelper.HeroData.GetInstance().m_HeroData);
+
+                SecurityManager.Instance.ClearImmortal();
+                BepInPluginLoader.Log.LogWarning("------初始化作弊模块-----");
+
+                // 获取当前程序集（或指定 DLL）
+                Assembly assembly = Assembly.GetExecutingAssembly(); // 或 Assembly.LoadFrom("YourMod.dll")
+
+                // 获取所有继承自 BaseMod 的类型
+                var modTypes = assembly.GetTypes()
+                    .Where(t => t.IsSubclassOf(typeof(BaseMod)) && !t.IsAbstract)
+                    .ToList();
+                BepInPluginLoader.Log.LogWarning($"------找到 {modTypes.Count} 个模块-----");
+                // 遍历并创建 GameObject 和组件
+                foreach (Type modType in modTypes)
+                {
+                    
+                    // 1. 创建 GameObject（名称取类名）
+                    GameObject modObj = new GameObject(modType.Name);
+
+                    // 2. 动态添加组件
+                    Il2CppSystem.Type il2cppType = Il2CppType.From(modType);
+                    modObj.AddComponent(il2cppType);
+
+                    // 3. 防止销毁
+                    UnityEngine.Object.DontDestroyOnLoad(modObj);
+
+                    BepInPluginLoader.Log.LogWarning($"------初始化模块 {modType.Name} 成功-----");
+                }
+
+               
+
+
+            }
+        }
+    }
+}
