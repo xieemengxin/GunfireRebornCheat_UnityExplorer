@@ -87,7 +87,10 @@ namespace GuGuMod.Mods
                     BepInPluginLoader.Log.LogWarning($"------初始化模块 {modType.Name} 成功-----");
                 }
 
-               
+
+                // 清除作弊信息
+                SecurityManager.Instance.ClearImmortal();
+                BepInPluginLoader.Log.LogWarning($"------清除作弊记录-----");
 
 
             }

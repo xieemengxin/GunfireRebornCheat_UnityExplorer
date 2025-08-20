@@ -14,31 +14,31 @@ namespace GuGuMod.Mods.AntiCheat
 
 
 
-        [HarmonyPatch(typeof(SecurityManager), "InitNew")]
-        class SecurityInitEscape
-        {
-            static bool Prefix()
-            {
-                BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
-                return false;
-            }
-        }
+        //[HarmonyPatch(typeof(SecurityManager), "InitNew")]
+        //class SecurityInitEscape
+        //{
+        //    static void Postfix()
+        //    {
+        //        BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
+               
+        //    }
+        //}
 
-        [HarmonyPatch(typeof(SecurityManager), "IsImmortal")]
-        class IsImmortalEscape
-        {
-            static bool Prefix(ref bool __result)
-            {
-                BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
-                __result = false;
-                return false;
-            }
-        }
+        //[HarmonyPatch(typeof(SecurityManager), "IsImmortal")]
+        //class IsImmortalEscape
+        //{
+        //    static bool Prefix(ref bool __result)
+        //    {
+        //        BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
+        //        __result = false;
+        //        return false;
+        //    }
+        //}
         
         
 
-        [HarmonyPatch(typeof(GameWorkCheatNew), "Init")]
-        class GameWorkCheatNewEscape
+        [HarmonyPatch(typeof(GameWorkNew), "Init")]
+        class GameWorkNewEscape
         {
             static bool Prefix(ref bool __result)
             {
@@ -47,8 +47,8 @@ namespace GuGuMod.Mods.AntiCheat
             }
         }
 
-        [HarmonyPatch(typeof(GameWorkCheatNew), "Update")]
-        class GameWorkCheatUpdateEscape
+        [HarmonyPatch(typeof(SFLoginManager), "InitFunc")]
+        class SFLoginManagerEscape
         {
             static bool Prefix()
             {
