@@ -190,6 +190,87 @@ namespace GuGuMod.Mods.Aim
             return true;
         }
 
+
+        public static int LockMonsterRID()
+        {
+            int lockId = 0;
+            if (!AimConfig.slientAim.Value)
+            {
+                return lockId;
+            }
+            if (WarGetTargetManager.Instance == null)
+            {
+                BepInPluginLoader.Log.LogWarning("获取 WarGetTargetManager 失败，执行原有逻辑");
+                return lockId;
+            }
+            Il2CppSystem.Collections.Generic.List<int> monsterLst = WarGetTargetManager.Instance.GetRangeMonster(
+                AimConfig.searchAngle.Value,
+                AimConfig.searchDis.Value,
+                AimConfig.lockHideDoor.Value,
+                default,
+                default,
+                AimConfig.lockSumm.Value,
+                AimConfig.isBlocked.Value,
+                AimConfig.lockPetrochemical.Value,
+                AimConfig.isCheckMonsterCenter.Value,
+                AimConfig.isCheckHeight.Value,
+                AimConfig.heightThreshold.Value,
+                AimConfig.searchByDistance.Value,
+                AimConfig.lockCanDestroy.Value,
+                AimConfig.perform.Value,
+                AimConfig.isIgnoreWudi.Value,
+                AimConfig.isMonsterFirst.Value,
+                AimConfig.lockExplode.Value,
+                AimConfig.canDesLockAngle.Value,
+                AimConfig.isCheckMonsterWeakness.Value,
+                default
+                );
+
+            //  BepInPluginLoader.Log.LogWarning(string.Format("获取到 {0} 个怪物", monsterLst.Count));
+            if (monsterLst == null || monsterLst.Count == 0)
+            {
+                return lockId;
+            }
+
+            /* for (int i = 0; i < monsterLst.Count; i++) {
+                 NewPlayerObject lockMonster = NewPlayerManager.GetPlayer(monsterLst[i]);
+                 if (lockMonster == null) {
+                     continue;
+                 }
+                 Transform weakTrans = FindChildrenWithTag(lockMonster.gameTrans, WEAKNESS_TAG);
+                 if (weakTrans == null)
+                 {
+                     BepInPluginLoader.Log.LogWarning("没有获取到弱点Trans");
+                     continue;
+                 }
+                 BepInPluginLoader.Log.LogWarning(monsterLst[i] + ":" + lockMonster.FightType +    "    weakTrans Tag:" + weakTrans.tag + " position:" + weakTrans.position);
+
+                 Renderer weakRenderer = weakTrans.GetComponent<Renderer>();
+                 if (weakRenderer == null)
+                 {
+                     BepInPluginLoader.Log.LogWarning("没有获取到弱点Renderer");
+
+                 }
+                 Collider weakCollider = weakTrans.GetComponent<Collider>();
+                 if (weakCollider == null)
+                 {
+                     BepInPluginLoader.Log.LogWarning("没有获取到弱点Collider");
+                 }
+                 BepInPluginLoader.Log.LogWarning("\n\n");
+             }*/
+
+
+            NewPlayerObject lockMonster = NewPlayerManager.GetPlayer(monsterLst[0]);
+            if (lockMonster == null || lockMonster.gameTrans == null || lockMonster.playerProp.Dead == 1 || lockMonster.playerProp.HP <= 0f)
+            {
+                // BepInPluginLoader.Log.LogWarning("第一个怪物为NULL");
+                return lockId;
+            }
+            lockId = lockMonster.playerProp.ID;
+          
+            return lockId;
+        }
+
         /**
          这里是 发射子弹的那种
          瞄准时，返回瞄准的坐标，使用WaegetTargetManager的锁定功能
@@ -212,7 +293,7 @@ namespace GuGuMod.Mods.Aim
         }
 
         //这个一般是start未知
-        /*[HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePos")]
+        [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePos")]
         class CrtArgSightCentrePosHook
         {
             public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
@@ -227,12 +308,12 @@ namespace GuGuMod.Mods.Aim
                     return true;
                 }
 
-                bool lockSuccess = LockMonster(skill.Weapon, skill.SkillID, out __result);
+                bool lockSuccess = LockMonster( out __result);
                 if (!lockSuccess)
                     return true;
                 return false;
             }
-        }*/
+        }
         [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePosByDis")]
         class CrtArgSightCentrePosByDisHook
         {
@@ -253,7 +334,7 @@ namespace GuGuMod.Mods.Aim
         /**
          这里是 镭射武器的追踪
          */
-        /*[HarmonyReversePatch]
+        [HarmonyReversePatch]
         [HarmonyPatch(typeof(CUnityUtility), "GetRayByScreenCenterPos")]
         public static Ray Original_GetRayByScreenCenterPos(Camera camera)
         {
@@ -265,7 +346,7 @@ namespace GuGuMod.Mods.Aim
         {
 
             private static bool Prefix(Camera camera, ref Ray __result)
-            { 
+            {
                 // 如果是从LockMonster调用的，则返回原始射线
                 if (isLockMonsterActive)
                 {
@@ -277,7 +358,7 @@ namespace GuGuMod.Mods.Aim
                 var lockPos = new Vector3();
                 isLockMonsterActive = true;
                 //需要用小手枪开一枪
-                bool lockSuccess = LockMonster( out lockPos);
+                bool lockSuccess = LockMonster(out lockPos);
                 isLockMonsterActive = false;
                 if (!lockSuccess)
                     return true;
@@ -286,7 +367,7 @@ namespace GuGuMod.Mods.Aim
                              (lockPos - camera.transform.position).normalized);
                 return false; // 跳过原方法
             }
-        }*/
+        }
 
         /**
          彩虹类，飞剑类，飞针类的追踪
@@ -508,10 +589,10 @@ namespace GuGuMod.Mods.Aim
                 }
                 else
                 {
-                    
+                    __result = LockMonsterRID();
+                    return false;
                 }
 
-                return true;
             }
         }
 
