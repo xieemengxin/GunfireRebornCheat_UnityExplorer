@@ -51,7 +51,21 @@ namespace GuGuMod.UI.Panels
             });
 
 
-            GameObject weakResizeObj = UIFactory.CreateToggle(optionsRow, "weakResizeToggle", out Toggle weakResizeToggle, out Text weakResizeText);
+            GameObject bulletNoColliderObj = UIFactory.CreateToggle(optionsRow, "bulletNoColliderToggle", out Toggle bulletNoColliderToggle, out Text bulletNoColliderToggleText);
+            UIFactory.SetLayoutElement(bulletNoColliderObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
+            bulletNoColliderToggleText.text = "子弹穿墙（瞬间命中）";
+            bulletNoColliderToggle.isOn = AimConfig.bulletNoCollider.Value;
+            AimConfig.bulletNoCollider.OnValueChanged += (bool val) => bulletNoColliderToggle.isOn = val;
+            bulletNoColliderToggle.onValueChanged.AddListener((bool val) => {
+                AimConfig.bulletNoCollider.Value = val;
+            });
+
+            // 第一行 - 搜索范围
+            GameObject firstRow = UIFactory.CreateUIObject("FirstRow", this.ContentRoot);
+            UIFactory.SetLayoutElement(firstRow, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(firstRow, false, false, true, true, 5, 2, 2, 2, 2);
+
+            GameObject weakResizeObj = UIFactory.CreateToggle(firstRow, "weakResizeToggle", out Toggle weakResizeToggle, out Text weakResizeText);
             UIFactory.SetLayoutElement(weakResizeObj, minHeight: 25, minWidth: 150);
             weakResizeText.text = "弱点放大(去盾)";
             weakResizeToggle.isOn = AimConfig.weakReSize.Value;
@@ -62,8 +76,8 @@ namespace GuGuMod.UI.Panels
 
 
             // 弱点大小倍率
-            Text weakSizeRateTitle = UIFactory.CreateLabel(optionsRow, "weakSizeRateTitle", "弱点大小倍率: " + AimConfig.weakSizeRate.Value.ToString());
-            GameObject weakSizeRateSliderObj = UIFactory.CreateSlider(optionsRow, "weakSizeRateSlider", out Slider weakSizeRateSlider);
+            Text weakSizeRateTitle = UIFactory.CreateLabel(firstRow, "weakSizeRateTitle", "弱点大小倍率: " + AimConfig.weakSizeRate.Value.ToString());
+            GameObject weakSizeRateSliderObj = UIFactory.CreateSlider(firstRow, "weakSizeRateSlider", out Slider weakSizeRateSlider);
             UIFactory.SetLayoutElement(weakSizeRateTitle.gameObject, minHeight: 25, minWidth: 85);
             UIFactory.SetLayoutElement(weakSizeRateSliderObj, minHeight: 25, minWidth: 180);
             weakSizeRateSlider.value = AimConfig.weakSizeRate.Value;
@@ -76,28 +90,14 @@ namespace GuGuMod.UI.Panels
 
 
 
-
-            // 第一行 - 搜索范围
-            GameObject firstRow = UIFactory.CreateUIObject("FirstRow", this.ContentRoot);
-            UIFactory.SetLayoutElement(firstRow, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(firstRow, false, false, true, true, 5, 2, 2, 2, 2);
-
-            // 搜索角度滑块
-            //Text searchAngleTitle = UIFactory.CreateLabel(firstRow, "searchAngleTitle", "搜索角度: " + AimConfig.searchAngle.Value.ToString());
-            //GameObject searchAngleSliderObj = UIFactory.CreateSlider(firstRow, "SearchAngleSlider", out Slider searchAngleSlider);
-            //UIFactory.SetLayoutElement(searchAngleTitle.gameObject, minHeight: 25, minWidth: 85);
-            //UIFactory.SetLayoutElement(searchAngleSliderObj, minHeight: 25, minWidth: 180);
-            //searchAngleSlider.value = AimConfig.searchAngle.Value;
-            //searchAngleSlider.minValue = 0f;
-            //searchAngleSlider.maxValue = 0.71f;
-            //searchAngleSlider.onValueChanged.AddListener((float val) => {
-            //    AimConfig.searchAngle.Value = val;
-            //    searchAngleTitle.text = "搜索角度: " + val.ToString("0.00");
-            //});
+            // 第二行 - 锁定相关
+            GameObject secondRow = UIFactory.CreateUIObject("SecondRow", this.ContentRoot);
+            UIFactory.SetLayoutElement(secondRow, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(secondRow, false, false, true, true, 5, 2, 2, 2, 2);
 
             // 搜索距离滑块
-            Text searchDisTitle = UIFactory.CreateLabel(firstRow, "searchDisTitle", "搜索距离: " + AimConfig.searchDis.Value.ToString());
-            GameObject searchDisSliderObj = UIFactory.CreateSlider(firstRow, "SearchDisSlider", out Slider searchDisSlider);
+            Text searchDisTitle = UIFactory.CreateLabel(secondRow, "searchDisTitle", "搜索距离: " + AimConfig.searchDis.Value.ToString());
+            GameObject searchDisSliderObj = UIFactory.CreateSlider(secondRow, "SearchDisSlider", out Slider searchDisSlider);
             UIFactory.SetLayoutElement(searchDisTitle.gameObject, minHeight: 25, minWidth: 85);
             UIFactory.SetLayoutElement(searchDisSliderObj, minHeight: 25, minWidth: 180);
             searchDisSlider.value = AimConfig.searchDis.Value;
@@ -108,13 +108,28 @@ namespace GuGuMod.UI.Panels
                 searchDisTitle.text = "搜索距离: " + val.ToString("0");
             });
 
-            // 第二行 - 锁定相关
-            GameObject secondRow = UIFactory.CreateUIObject("SecondRow", this.ContentRoot);
-            UIFactory.SetLayoutElement(secondRow, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(secondRow, false, false, true, true, 5, 2, 2, 2, 2);
+
+            // 搜索距离滑块
+            Text searchAngleTitle = UIFactory.CreateLabel(secondRow, "searchAngleTitle", "搜索角度: " + AimConfig.searchAngle.Value.ToString());
+            GameObject searchAngleSliderObj = UIFactory.CreateSlider(secondRow, "searchAngleSlider", out Slider searchAngleSlider);
+            UIFactory.SetLayoutElement(searchAngleTitle.gameObject, minHeight: 25, minWidth: 85);
+            UIFactory.SetLayoutElement(searchAngleSliderObj, minHeight: 25, minWidth: 180);
+            searchAngleSlider.value = AimConfig.searchAngle.Value;
+            searchAngleSlider.minValue = 0;
+            searchAngleSlider.maxValue = 0.7f;
+            searchAngleSlider.onValueChanged.AddListener((float val) => {
+                AimConfig.searchAngle.Value = val;
+                searchAngleTitle.text = "搜索角度: " + val.ToString("0.000");
+            });
+
+
+            // 第三行 - 锁定相关
+            GameObject thirdRow = UIFactory.CreateUIObject("ThirdRow", this.ContentRoot);
+            UIFactory.SetLayoutElement(thirdRow, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(thirdRow, false, false, true, true, 5, 2, 2, 2, 2);
 
             // 优先弱点
-            GameObject isCheckMonsterWeaknessObj = UIFactory.CreateToggle(secondRow, "isCheckMonsterWeaknessToggle", out Toggle isCheckMonsterWeaknessToggle, out Text isCheckMonsterWeaknessText);
+            GameObject isCheckMonsterWeaknessObj = UIFactory.CreateToggle(thirdRow, "isCheckMonsterWeaknessToggle", out Toggle isCheckMonsterWeaknessToggle, out Text isCheckMonsterWeaknessText);
             UIFactory.SetLayoutElement(isCheckMonsterWeaknessObj, minHeight: 25, minWidth: 150);
             isCheckMonsterWeaknessText.text = "优先弱点";
             isCheckMonsterWeaknessToggle.isOn = AimConfig.isCheckMonsterWeakness.Value;
@@ -124,7 +139,7 @@ namespace GuGuMod.UI.Panels
             });
 
             // 过滤掩体
-            GameObject isBlockedObj = UIFactory.CreateToggle(secondRow, "isBlockedToggle", out Toggle isBlockedToggle, out Text isBlockedText);
+            GameObject isBlockedObj = UIFactory.CreateToggle(thirdRow, "isBlockedToggle", out Toggle isBlockedToggle, out Text isBlockedText);
             UIFactory.SetLayoutElement(isBlockedObj, minHeight: 25, minWidth: 150);
             isBlockedText.text = "过滤掩体";
             isBlockedToggle.isOn = AimConfig.isBlocked.Value;
@@ -134,7 +149,7 @@ namespace GuGuMod.UI.Panels
             });
 
             // 锁石化开关
-            GameObject lockPetrochemicalObj = UIFactory.CreateToggle(secondRow, "LockPetrochemicalToggle", out Toggle lockPetrochemicalToggle, out Text lockPetrochemicalText);
+            GameObject lockPetrochemicalObj = UIFactory.CreateToggle(thirdRow, "LockPetrochemicalToggle", out Toggle lockPetrochemicalToggle, out Text lockPetrochemicalText);
             UIFactory.SetLayoutElement(lockPetrochemicalObj, minHeight: 25, minWidth: 150);
             lockPetrochemicalText.text = "锁石化";
             lockPetrochemicalToggle.isOn = AimConfig.lockPetrochemical.Value;
@@ -142,6 +157,14 @@ namespace GuGuMod.UI.Panels
             lockPetrochemicalToggle.onValueChanged.AddListener((bool val) => {
                 AimConfig.lockPetrochemical.Value = val;
             });
+
+
+            // 第四行 - 锁敌范围
+            GameObject fourthRow = UIFactory.CreateUIObject("fourthRow", this.ContentRoot);
+            UIFactory.SetLayoutElement(fourthRow, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(fourthRow, false, false, true, true, 5, 2, 2, 2, 2);
+
+
 
 
         }

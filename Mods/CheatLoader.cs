@@ -1,5 +1,7 @@
 ﻿using Game;
 using GuGuMod.Mods.common;
+using GuGuMod.Mods.configs;
+using GuGuMod.Mods.Utils;
 using GuGuMod.UI;
 using GuGuMod.UI.Panels;
 using HarmonyLib;
@@ -91,8 +93,7 @@ namespace GuGuMod.Mods
                 // 清除作弊信息
                 SecurityManager.Instance.ClearImmortal();
                 BepInPluginLoader.Log.LogWarning($"------清除作弊记录-----");
-
-
+                    
             }
         }
     }

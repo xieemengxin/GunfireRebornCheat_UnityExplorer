@@ -460,7 +460,4 @@
       <Private>False</Private>
     </Reference>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Mods\Utils\" />
-  </ItemGroup>
 </Project>

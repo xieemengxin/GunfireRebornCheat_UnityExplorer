@@ -27,6 +27,9 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> airWall;
         public static ConfigElement<bool> noCollider;
         public static ConfigElement<bool> shake;
+
+
+
         public static void CreateConfigElements() {
             infiniteAmmo = new("无限子弹",
                 "无限子弹",
@@ -53,6 +56,7 @@ namespace GuGuMod.Mods.configs
 
             airWall = new("去除空气墙", "去除空气墙", true);
             noCollider = new("穿墙", "穿墙", true);
+         
             shake = new("去除屏幕震动", "去除屏幕震动", true);
         }
 

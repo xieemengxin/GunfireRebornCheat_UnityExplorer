@@ -12,7 +12,7 @@ namespace GuGuMod.Mods.configs
         //静默追踪
         public static ConfigElement<bool> slientAim;
         public static ConfigElement<bool> muzzleAim;
-
+        public static ConfigElement<bool> bulletNoCollider;
         //弱点放大
         public static ConfigElement<bool> weakReSize;
         public static ConfigElement<float> weakSizeRate;
@@ -56,12 +56,11 @@ namespace GuGuMod.Mods.configs
 
         public static void CreateConfigElements()
         {
-
-
             slientAim = new("静默追踪",
                 "静默追踪",
                 true);
 
+            bulletNoCollider = new("子弹穿墙", "穿墙", true);
             muzzleAim = new("路飞",
                "子弹堵脸",
                true);

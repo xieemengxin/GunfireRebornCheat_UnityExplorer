@@ -76,7 +76,7 @@ namespace GuGuMod.Mods.Aim
 
             Vector3 heroPos = CameraManager.MainCamera.position;
             float maxDistance = AimConfig.searchDis.Value;
-            float maxFov = 360f; // 使用FOV配置作为屏幕范围筛选
+            float maxFov = AimConfig.searchAngle.Value; // 使用FOV配置作为屏幕范围筛选
             float bestCenterDistance = maxFov; // 初始化为最大范围
 
             foreach (NewPlayerObject monster in NewPlayerManager.MonsterLst)

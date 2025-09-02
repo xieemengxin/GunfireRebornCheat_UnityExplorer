@@ -8,6 +8,7 @@ using UniverseLib.UI;
 using GuGuMod.Mods.configs;
 using UniverseLib.UI.Models;
 using SkillBolt;
+using GuGuMod.Mods.Utils;
 
 namespace GuGuMod.UI.Panels
 {
@@ -285,12 +286,13 @@ namespace GuGuMod.UI.Panels
 
             GameObject noColliderObj = UIFactory.CreateToggle(row9, "noColliderToggle", out Toggle noColliderToggle, out Text noColliderToggleText);
             UIFactory.SetLayoutElement(noColliderObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
-            noColliderToggleText.text = "穿墙(LCtrl)";
+            noColliderToggleText.text = "人物穿墙(LCtrl)";
             noColliderToggle.isOn = AttributeConfig.noCollider.Value;
             AttributeConfig.noCollider.OnValueChanged += (bool val) => noColliderToggle.isOn = val;
             noColliderToggle.onValueChanged.AddListener((bool val) => {
                 AttributeConfig.noCollider.Value = val;
             });
+
 
 
             GameObject shakeObj = UIFactory.CreateToggle(row9, "shakeToggle", out Toggle shakeToggle, out Text shakeToggleText);
