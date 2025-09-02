@@ -89,6 +89,31 @@ namespace GuGuMod.Mods.Heros
             }
         }
 
-
+        [HarmonyPatch(typeof(ASMissileThrow), "UpdateInfo")]
+        public class ASMissileThrowUpdateInfo
+        {
+            public static bool Prefix(ref ASMissileThrow __instance)
+            {
+                if (HeroConfig.xiaoJiu_Missel_nocd.Value)
+                {
+                    __instance.minPerformCD = 0f;
+                }
+                return true;
+            }
+        }
+        [HarmonyPatch(typeof(ASMissileThrow), "OnDown")]
+        public class robotQUp
+        {
+           
+            public static bool Prefix(ref ASMissileThrow __instance)
+            {
+                if (HeroConfig.xiaoJiu_Missel_nocd.Value)
+                {
+                    __instance.minPerformCD = 0f;
+                    __instance.PerformCD = 0f;
+                }
+                return true;
+            }
+        }
     }
 }

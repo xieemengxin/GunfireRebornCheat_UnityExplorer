@@ -13,6 +13,9 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> slientAim;
         public static ConfigElement<bool> muzzleAim;
         public static ConfigElement<bool> bulletNoCollider;
+        public static ConfigElement<bool> shuriken;
+
+
         //弱点放大
         public static ConfigElement<bool> weakReSize;
         public static ConfigElement<float> weakSizeRate;
@@ -64,6 +67,11 @@ namespace GuGuMod.Mods.configs
             muzzleAim = new("路飞",
                "子弹堵脸",
                true);
+
+            shuriken = new("手里剑",
+              "飞镖会在怪之间反弹，而非建筑",
+              true);
+
 
             weakReSize = new("弱点放大",
                 "弱点放大",

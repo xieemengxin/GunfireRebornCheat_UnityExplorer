@@ -264,7 +264,7 @@ namespace GuGuMod.Mods.Aim
         /// <summary>
         /// 要射击的怪是不是存在
         /// </summary>
-        private static bool IsValidTargetForAiming(NewPlayerObject target)
+        public static bool IsValidTargetForAiming(NewPlayerObject target)
         {
             if (target?.playerProp == null )
                 return false;
@@ -619,6 +619,87 @@ namespace GuGuMod.Mods.Aim
                 return true;
             }
         }
+
+        public static UnityEngine.Vector3 lastPos = UnityEngine.Vector3.zero;
+
+        // 飞镖飞出碰撞箱，记录一下飞镖的位置
+        [HarmonyPatch(typeof(GrenadeTrigger), "OnTriggerExit")]
+        public class Throw1
+        {
+            public static void Postfix(Collider triggerobj, ref GrenadeTrigger __instance)
+            {
+                if (AimConfig.shuriken.Value) {
+                    lastPos = __instance.gameObject.transform.position;
+                }
+               
+            }
+        }
+
+        [HarmonyPatch(typeof(GrenadeTrigger), "OnCollisionEnter")]
+        public class Throw2
+        {
+            public static void Postfix(Collision collision, ref GrenadeTrigger __instance)
+            {
+
+                if (AimConfig.shuriken.Value)
+                {
+                    lastPos = __instance.gameObject.transform.position;
+                }
+            }
+        }
+
+        // 更新时，检测子弹是否距离上一次碰撞一定距离了，如果是则调转方向追踪敌人
+        [HarmonyPatch(typeof(GrenadeTrigger), "FixedUpdate")]
+        public class Throw3
+        {
+
+            private static readonly float turnDistance = 2f; // 穿透距离阈值
+            private static readonly float turnSpeed = 25f; // 转向速度
+
+
+            public static bool Prefix(ref GrenadeTrigger __instance)
+            {
+                if (AimConfig.shuriken.Value)
+                {
+                    // 检查配置是否启用子弹追踪
+                    if (!AimConfig.bulletNoCollider.Value)
+                        return true;
+
+                    int bulletId = __instance.GetInstanceID();
+                    float currentTime = UnityEngine.Time.fixedTime;
+
+                    // 检查转向冷却
+
+
+                    UnityEngine.Vector3 currentPos = __instance.transform.position;
+                    float distance = (currentPos - lastPos).magnitude;
+
+                    // 检查是否达到转向距离且有有效目标
+                    if (distance > turnDistance &&
+                        bestTarget.targetObject != null &&
+                        IsValidTargetForAiming(bestTarget.targetObject))
+                    {
+                        UnityEngine.Vector3 targetPos = Aim.bestTarget.position;
+                        UnityEngine.Vector3 directionToTarget = (targetPos - currentPos).normalized;
+                        UnityEngine.Vector3 newVelocity = directionToTarget * turnSpeed;
+
+                        // 更新子弹速度
+                        var rigidbody = __instance.m_rigidbody;
+                        if (rigidbody != null)
+                        {
+                            rigidbody.velocity = newVelocity;
+                        }
+
+                        // 更新最后位置，防止连续转向
+                        lastPos = currentPos;
+                    }
+
+                }
+
+                return true;
+            }
+        }
+
 
 
     }

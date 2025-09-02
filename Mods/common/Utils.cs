@@ -6,11 +6,17 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Il2CppSystem.Collections.Generic;
+using HarmonyLib;
+using SkillBolt;
+using GuGuMod.Mods.configs;
+using GuGuMod.Mods.Aim;
 
 namespace GuGuMod.Mods.common
 {
     class Utils:BaseMod
     {
+        // 记录子弹上次碰撞位置，用于计算穿透距离
+    
     
         public static float GetRandomNumber(float minimum, float maximum)
         {
@@ -173,5 +179,25 @@ namespace GuGuMod.Mods.common
                 }
             }
         }
+
+
+
+       
     }
+
+    [HarmonyPatch(typeof(RollingStoneCartoon), "Enable")]
+    public class RollingStone
+    {
+     
+        public static bool Prefix(CSkillBase skill, Vector3 start, Vector3 velocity, float radius, Vector3 upForce, int delayTrigger, bool hitOver, bool hitStaticOver, Il2CppSystem.Object grenade, float liveTime, Il2CppSystem.Object grenadeEffect, float effectLiveTime, float innerRadius, int pierce, GO_ENUM.OBJ_TYPE targettype, GO_ENUM.HIT_OVER_TYPE hitovertype)
+        {
+            return false;
+        }
+    }
+
+   
+
+   
+
+
 }

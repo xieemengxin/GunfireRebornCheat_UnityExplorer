@@ -65,6 +65,16 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(firstRow, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(firstRow, false, false, true, true, 5, 2, 2, 2, 2);
 
+
+            GameObject shurikenObj = UIFactory.CreateToggle(firstRow, "shurikenToggle", out Toggle shurikenToggle, out Text shurikenText);
+            UIFactory.SetLayoutElement(shurikenObj, minHeight: 25, minWidth: 150);
+            shurikenText.text = "[棱镜]手里剑(需要开追踪)";
+            shurikenToggle.isOn = AimConfig.shuriken.Value;
+            AimConfig.shuriken.OnValueChanged += (bool val) => shurikenToggle.isOn = val;
+            shurikenToggle.onValueChanged.AddListener((bool val) => {
+                AimConfig.shuriken.Value = val;
+            });
+
             GameObject weakResizeObj = UIFactory.CreateToggle(firstRow, "weakResizeToggle", out Toggle weakResizeToggle, out Text weakResizeText);
             UIFactory.SetLayoutElement(weakResizeObj, minHeight: 25, minWidth: 150);
             weakResizeText.text = "弱点放大(去盾)";
