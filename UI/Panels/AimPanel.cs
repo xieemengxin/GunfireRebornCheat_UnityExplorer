@@ -41,6 +41,16 @@ namespace GuGuMod.UI.Panels
             });
 
 
+            GameObject muzzleAimObj = UIFactory.CreateToggle(optionsRow, "muzzleAimToggle", out Toggle muzzleAimToggle, out Text muzzleAimText);
+            UIFactory.SetLayoutElement(muzzleAimObj, minHeight: 25, minWidth: 150);
+            muzzleAimText.text = "路飞(子弹堵脸)";
+            muzzleAimToggle.isOn = AimConfig.muzzleAim.Value;
+            AimConfig.muzzleAim.OnValueChanged += (bool val) => muzzleAimToggle.isOn = val;
+            muzzleAimToggle.onValueChanged.AddListener((bool val) => {
+                AimConfig.muzzleAim.Value = val;
+            });
+
+
             GameObject weakResizeObj = UIFactory.CreateToggle(optionsRow, "weakResizeToggle", out Toggle weakResizeToggle, out Text weakResizeText);
             UIFactory.SetLayoutElement(weakResizeObj, minHeight: 25, minWidth: 150);
             weakResizeText.text = "弱点放大(去盾)";
@@ -73,17 +83,17 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(firstRow, false, false, true, true, 5, 2, 2, 2, 2);
 
             // 搜索角度滑块
-            Text searchAngleTitle = UIFactory.CreateLabel(firstRow, "searchAngleTitle", "搜索角度: " + AimConfig.searchAngle.Value.ToString());
-            GameObject searchAngleSliderObj = UIFactory.CreateSlider(firstRow, "SearchAngleSlider", out Slider searchAngleSlider);
-            UIFactory.SetLayoutElement(searchAngleTitle.gameObject, minHeight: 25, minWidth: 85);
-            UIFactory.SetLayoutElement(searchAngleSliderObj, minHeight: 25, minWidth: 180);
-            searchAngleSlider.value = AimConfig.searchAngle.Value;
-            searchAngleSlider.minValue = 0;
-            searchAngleSlider.maxValue = 180;
-            searchAngleSlider.onValueChanged.AddListener((float val) => {
-                AimConfig.searchAngle.Value = val;
-                searchAngleTitle.text = "搜索角度: " + val.ToString("0");
-            });
+            //Text searchAngleTitle = UIFactory.CreateLabel(firstRow, "searchAngleTitle", "搜索角度: " + AimConfig.searchAngle.Value.ToString());
+            //GameObject searchAngleSliderObj = UIFactory.CreateSlider(firstRow, "SearchAngleSlider", out Slider searchAngleSlider);
+            //UIFactory.SetLayoutElement(searchAngleTitle.gameObject, minHeight: 25, minWidth: 85);
+            //UIFactory.SetLayoutElement(searchAngleSliderObj, minHeight: 25, minWidth: 180);
+            //searchAngleSlider.value = AimConfig.searchAngle.Value;
+            //searchAngleSlider.minValue = 0f;
+            //searchAngleSlider.maxValue = 0.71f;
+            //searchAngleSlider.onValueChanged.AddListener((float val) => {
+            //    AimConfig.searchAngle.Value = val;
+            //    searchAngleTitle.text = "搜索角度: " + val.ToString("0.00");
+            //});
 
             // 搜索距离滑块
             Text searchDisTitle = UIFactory.CreateLabel(firstRow, "searchDisTitle", "搜索距离: " + AimConfig.searchDis.Value.ToString());
@@ -92,7 +102,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(searchDisSliderObj, minHeight: 25, minWidth: 180);
             searchDisSlider.value = AimConfig.searchDis.Value;
             searchDisSlider.minValue = 0;
-            searchDisSlider.maxValue = 300;
+            searchDisSlider.maxValue = 3000;
             searchDisSlider.onValueChanged.AddListener((float val) => {
                 AimConfig.searchDis.Value = val;
                 searchDisTitle.text = "搜索距离: " + val.ToString("0");
@@ -103,43 +113,28 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(secondRow, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(secondRow, false, false, true, true, 5, 2, 2, 2, 2);
 
-            // 锁门开关
-            GameObject lockHideDoorObj = UIFactory.CreateToggle(secondRow, "LockHideDoorToggle", out Toggle lockHideDoorToggle, out Text lockHideDoorText);
-            UIFactory.SetLayoutElement(lockHideDoorObj, minHeight: 25, minWidth: 150);
-            lockHideDoorText.text = "锁门";
-            lockHideDoorToggle.isOn = AimConfig.lockHideDoor.Value;
-            AimConfig.lockHideDoor.OnValueChanged += (bool val) => lockHideDoorToggle.isOn = val;
-            lockHideDoorToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.lockHideDoor.Value = val;
+            // 优先弱点
+            GameObject isCheckMonsterWeaknessObj = UIFactory.CreateToggle(secondRow, "isCheckMonsterWeaknessToggle", out Toggle isCheckMonsterWeaknessToggle, out Text isCheckMonsterWeaknessText);
+            UIFactory.SetLayoutElement(isCheckMonsterWeaknessObj, minHeight: 25, minWidth: 150);
+            isCheckMonsterWeaknessText.text = "优先弱点";
+            isCheckMonsterWeaknessToggle.isOn = AimConfig.isCheckMonsterWeakness.Value;
+            AimConfig.isCheckMonsterWeakness.OnValueChanged += (bool val) => isCheckMonsterWeaknessToggle.isOn = val;
+            isCheckMonsterWeaknessToggle.onValueChanged.AddListener((bool val) => {
+                AimConfig.isCheckMonsterWeakness.Value = val;
             });
 
-            // 锁召唤物开关
-            GameObject lockSummObj = UIFactory.CreateToggle(secondRow, "LockSummToggle", out Toggle lockSummToggle, out Text lockSummText);
-            UIFactory.SetLayoutElement(lockSummObj, minHeight: 25, minWidth: 150);
-            lockSummText.text = "锁召唤物";
-            lockSummToggle.isOn = AimConfig.lockSumm.Value;
-            AimConfig.lockSumm.OnValueChanged += (bool val) => lockSummToggle.isOn = val;
-            lockSummToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.lockSumm.Value = val;
-            });
-
-            // 遮挡检测开关
-            GameObject isBlockedObj = UIFactory.CreateToggle(secondRow, "IsBlockedToggle", out Toggle isBlockedToggle, out Text isBlockedText);
+            // 过滤掩体
+            GameObject isBlockedObj = UIFactory.CreateToggle(secondRow, "isBlockedToggle", out Toggle isBlockedToggle, out Text isBlockedText);
             UIFactory.SetLayoutElement(isBlockedObj, minHeight: 25, minWidth: 150);
-            isBlockedText.text = "遮挡检测";
+            isBlockedText.text = "过滤掩体";
             isBlockedToggle.isOn = AimConfig.isBlocked.Value;
             AimConfig.isBlocked.OnValueChanged += (bool val) => isBlockedToggle.isOn = val;
             isBlockedToggle.onValueChanged.AddListener((bool val) => {
                 AimConfig.isBlocked.Value = val;
             });
 
-            // 第三行 - 状态过滤和检测模式
-            GameObject thirdRow = UIFactory.CreateUIObject("ThirdRow", this.ContentRoot);
-            UIFactory.SetLayoutElement(thirdRow, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(thirdRow, false, false, true, true, 5, 2, 2, 2, 2);
-
             // 锁石化开关
-            GameObject lockPetrochemicalObj = UIFactory.CreateToggle(thirdRow, "LockPetrochemicalToggle", out Toggle lockPetrochemicalToggle, out Text lockPetrochemicalText);
+            GameObject lockPetrochemicalObj = UIFactory.CreateToggle(secondRow, "LockPetrochemicalToggle", out Toggle lockPetrochemicalToggle, out Text lockPetrochemicalText);
             UIFactory.SetLayoutElement(lockPetrochemicalObj, minHeight: 25, minWidth: 150);
             lockPetrochemicalText.text = "锁石化";
             lockPetrochemicalToggle.isOn = AimConfig.lockPetrochemical.Value;
@@ -148,126 +143,6 @@ namespace GuGuMod.UI.Panels
                 AimConfig.lockPetrochemical.Value = val;
             });
 
-            // 中心检测开关
-            GameObject isCheckMonsterCenterObj = UIFactory.CreateToggle(thirdRow, "IsCheckMonsterCenterToggle", out Toggle isCheckMonsterCenterToggle, out Text isCheckMonsterCenterText);
-            UIFactory.SetLayoutElement(isCheckMonsterCenterObj, minHeight: 25, minWidth: 150);
-            isCheckMonsterCenterText.text = "中心检测";
-            isCheckMonsterCenterToggle.isOn = AimConfig.isCheckMonsterCenter.Value;
-            AimConfig.isCheckMonsterCenter.OnValueChanged += (bool val) => isCheckMonsterCenterToggle.isOn = false;
-            isCheckMonsterCenterToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.isCheckMonsterCenter.Value = false;
-            });
-
-            // 高度检测开关
-            GameObject isCheckHeightObj = UIFactory.CreateToggle(thirdRow, "IsCheckHeightToggle", out Toggle isCheckHeightToggle, out Text isCheckHeightText);
-            UIFactory.SetLayoutElement(isCheckHeightObj, minHeight: 25, minWidth: 150);
-            isCheckHeightText.text = "高度检测";
-            isCheckHeightToggle.isOn = AimConfig.isCheckHeight.Value;
-            AimConfig.isCheckHeight.OnValueChanged += (bool val) => isCheckHeightToggle.isOn = val;
-            isCheckHeightToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.isCheckHeight.Value = val;
-            });
-
-            // 第四行 - 更多检测模式
-            GameObject fourthRow = UIFactory.CreateUIObject("FourthRow", this.ContentRoot);
-            UIFactory.SetLayoutElement(fourthRow, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(fourthRow, false, false, true, true, 5, 2, 2, 2, 2);
-
-            // 高度阈值滑块
-            Text heightThresholdTitle = UIFactory.CreateLabel(fourthRow, "heightThresholdTitle", "高度阈值: " + AimConfig.heightThreshold.Value.ToString());
-            GameObject heightThresholdSliderObj = UIFactory.CreateSlider(fourthRow, "HeightThresholdSlider", out Slider heightThresholdSlider);
-            UIFactory.SetLayoutElement(heightThresholdTitle.gameObject, minHeight: 25, minWidth: 85);
-            UIFactory.SetLayoutElement(heightThresholdSliderObj, minHeight: 25, minWidth: 180);
-            heightThresholdSlider.value = AimConfig.heightThreshold.Value;
-            heightThresholdSlider.minValue = 5;
-            heightThresholdSlider.maxValue = 300;
-            heightThresholdSlider.onValueChanged.AddListener((float val) => {
-                AimConfig.heightThreshold.Value = val;
-                heightThresholdTitle.text = "高度阈值: " + val.ToString("0.0");
-            });
-
-            // 距离优先开关
-            GameObject searchByDistanceObj = UIFactory.CreateToggle(fourthRow, "SearchByDistanceToggle", out Toggle searchByDistanceToggle, out Text searchByDistanceText);
-            UIFactory.SetLayoutElement(searchByDistanceObj, minHeight: 25, minWidth: 150);
-            searchByDistanceText.text = "距离优先";
-            searchByDistanceToggle.isOn = AimConfig.searchByDistance.Value;
-            AimConfig.searchByDistance.OnValueChanged += (bool val) => searchByDistanceToggle.isOn = val;
-            searchByDistanceToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.searchByDistance.Value = val;
-            });
-
-            // 锁可破坏物开关
-            GameObject lockCanDestroyObj = UIFactory.CreateToggle(fourthRow, "LockCanDestroyToggle", out Toggle lockCanDestroyToggle, out Text lockCanDestroyText);
-            UIFactory.SetLayoutElement(lockCanDestroyObj, minHeight: 25, minWidth: 150);
-            lockCanDestroyText.text = "锁可破坏物";
-            lockCanDestroyToggle.isOn = AimConfig.lockCanDestroy.Value;
-            AimConfig.lockCanDestroy.OnValueChanged += (bool val) => lockCanDestroyToggle.isOn = val;
-            lockCanDestroyToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.lockCanDestroy.Value = val;
-            });
-
-            // 第五行 - 战斗规则
-            GameObject fifthRow = UIFactory.CreateUIObject("FifthRow", this.ContentRoot);
-            UIFactory.SetLayoutElement(fifthRow, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(fifthRow, false, false, true, true, 5, 2, 2, 2, 2);
-
-            // 无视无敌开关
-            GameObject isIgnoreWudiObj = UIFactory.CreateToggle(fifthRow, "IsIgnoreWudiToggle", out Toggle isIgnoreWudiToggle, out Text isIgnoreWudiText);
-            UIFactory.SetLayoutElement(isIgnoreWudiObj, minHeight: 25, minWidth: 150);
-            isIgnoreWudiText.text = "无视无敌";
-            isIgnoreWudiToggle.isOn = AimConfig.isIgnoreWudi.Value;
-            AimConfig.isIgnoreWudi.OnValueChanged += (bool val) => isIgnoreWudiToggle.isOn = val;
-            isIgnoreWudiToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.isIgnoreWudi.Value = val;
-            });
-
-            // 怪物优先开关
-            GameObject isMonsterFirstObj = UIFactory.CreateToggle(fifthRow, "IsMonsterFirstToggle", out Toggle isMonsterFirstToggle, out Text isMonsterFirstText);
-            UIFactory.SetLayoutElement(isMonsterFirstObj, minHeight: 25, minWidth: 150);
-            isMonsterFirstText.text = "怪物优先";
-            isMonsterFirstToggle.isOn = AimConfig.isMonsterFirst.Value;
-            AimConfig.isMonsterFirst.OnValueChanged += (bool val) => isMonsterFirstToggle.isOn = val;
-            isMonsterFirstToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.isMonsterFirst.Value = val;
-            });
-
-            // 锁爆炸物开关
-            GameObject lockExplodeObj = UIFactory.CreateToggle(fifthRow, "LockExplodeToggle", out Toggle lockExplodeToggle, out Text lockExplodeText);
-            UIFactory.SetLayoutElement(lockExplodeObj, minHeight: 25, minWidth: 150);
-            lockExplodeText.text = "锁爆炸物";
-            lockExplodeToggle.isOn = AimConfig.lockExplode.Value;
-            AimConfig.lockExplode.OnValueChanged += (bool val) => lockExplodeToggle.isOn = val;
-            lockExplodeToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.lockExplode.Value = val;
-            });
-
-            // 第六行 - 高级设置
-            GameObject sixthRow = UIFactory.CreateUIObject("SixthRow", this.ContentRoot);
-            UIFactory.SetLayoutElement(sixthRow, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(sixthRow, false, false, true, true, 5, 2, 2, 2, 2);
-
-            // 动态锁角滑块
-            Text canDesLockAngleTitle = UIFactory.CreateLabel(sixthRow, "canDesLockAngleTitle", "动态锁角: " + AimConfig.canDesLockAngle.Value.ToString());
-            GameObject canDesLockAngleSliderObj = UIFactory.CreateSlider(sixthRow, "CanDesLockAngleSlider", out Slider canDesLockAngleSlider);
-            UIFactory.SetLayoutElement(canDesLockAngleTitle.gameObject, minHeight: 25, minWidth: 85);
-            UIFactory.SetLayoutElement(canDesLockAngleSliderObj, minHeight: 25, minWidth: 180);
-            canDesLockAngleSlider.value = AimConfig.canDesLockAngle.Value;
-            canDesLockAngleSlider.minValue = 0;
-            canDesLockAngleSlider.maxValue = 180;
-            canDesLockAngleSlider.onValueChanged.AddListener((float val) => {
-                AimConfig.canDesLockAngle.Value = val;
-                canDesLockAngleTitle.text = "破坏物范围: " + val.ToString("0");
-            });
-
-            // 弱点检测开关
-            GameObject isCheckMonsterWeaknessObj = UIFactory.CreateToggle(sixthRow, "IsCheckMonsterWeaknessToggle", out Toggle isCheckMonsterWeaknessToggle, out Text isCheckMonsterWeaknessText);
-            UIFactory.SetLayoutElement(isCheckMonsterWeaknessObj, minHeight: 25, minWidth: 150);
-            isCheckMonsterWeaknessText.text = "弱点检测";
-            isCheckMonsterWeaknessToggle.isOn = AimConfig.isCheckMonsterWeakness.Value;
-            AimConfig.isCheckMonsterWeakness.OnValueChanged += (bool val) => isCheckMonsterWeaknessToggle.isOn = val;
-            isCheckMonsterWeaknessToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.isCheckMonsterWeakness.Value = val;
-            });
 
         }
     }

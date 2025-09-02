@@ -2,29 +2,275 @@
 using GameWorkDllNS;
 using GuGuMod.Mods.configs;
 using HarmonyLib;
+using HeroCameraName;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSystem.Collections.Generic;
 using SkillBolt;
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.Experimental.UIElements;
+using UnityEngine.Experimental.UIElements.StyleEnums;
 using static Cinemachine.CinemachineOrbitalTransposer.HeadingTracker;
+using Vector3 = UnityEngine.Vector3;
+
 
 namespace GuGuMod.Mods.Aim
 {
     class Aim:BaseMod
     {
-
         static string WEAKNESS_TAG = "Monster_Weakness";
 
-        static bool isLockMonsterActive = false;
+        /// <summary>
+        /// 最佳瞄准目标信息结构
+        /// </summary>
+        public struct BestAimTarget
+        {
+            public NewPlayerObject targetObject;   // 目标怪物对象
+            public float screenCenterDistance;     // 距离屏幕中心距离（用于调试显示）
+            public float worldDistance;            // 距离玩家距离（用于调试显示）
+            public Vector3 point;
+            public Vector3 position;
+            public Vector3 foot;
+            public Vector3 forward;
+        }
+
+        // 全局最佳目标缓存
+        public static BestAimTarget bestTarget = new BestAimTarget();
+        private static float _lastUpdateTime = 0f;
+        private const float UPDATE_INTERVAL = 0.05f; // 50ms更新间隔，更快的响应
 
 
+        // 遍历怪物列表，寻找最佳瞄准目标
+        void Update()
+        { 
+            //float currentTime = Time.time;
+            //if (currentTime - _lastUpdateTime < UPDATE_INTERVAL)
+            //    return;
 
+            //_lastUpdateTime = currentTime;
+            FindBestAimTarget();
+        }
+
+        /// <summary>
+        /// 查找最佳瞄准目标（使用屏幕坐标版本）
+        /// </summary>
+        private void FindBestAimTarget()
+        {
+            if (!AimConfig.slientAim.Value)
+            {
+                bestTarget.targetObject = null; // 功能关闭时清除目标
+                return;
+            }
+
+            if (NewPlayerManager.MonsterLst == null || NewPlayerManager.MonsterLst.Count == 0)
+            {
+                bestTarget.targetObject = null; // 没有怪物时清除目标
+                return;
+            }
+
+            Vector3 heroPos = CameraManager.MainCamera.position;
+            float maxDistance = AimConfig.searchDis.Value;
+            float maxFov = 360f; // 使用FOV配置作为屏幕范围筛选
+            float bestCenterDistance = maxFov; // 初始化为最大范围
+
+            foreach (NewPlayerObject monster in NewPlayerManager.MonsterLst)
+            {
+                if (!IsValidTarget(monster))
+                    continue;
+
+                try
+                {
+                    Transform weakTrans = monster.BodyPartCom?.GetWeakTrans(true);
+                    if (weakTrans == null)
+                        continue;
+
+                    // 转换为屏幕坐标（参考OldSlient实现）
+                    Vector3 screenPoint = CameraManager.MainCameraCom.WorldToViewportPoint(weakTrans.position);
+                    
+                    // 后面的目标跳过
+                    if (screenPoint.z <= 0)
+                        continue;
+
+                    // 计算距离屏幕中心的距离（参考OldSlient实现）
+                    float centerDistance = Vector3.Distance(
+                        new Vector3(0.5f, 0.5f, 0), 
+                        new Vector3(screenPoint.x, screenPoint.y, 0)
+                    );
+                   
+                    // 超出屏幕范围跳过
+                    if (centerDistance > maxFov)
+                        continue;
+
+                    // 计算世界距离用于遮挡检测
+                    Vector3 direction = weakTrans.position - heroPos;
+                    float worldDistance = direction.magnitude;
+
+                    // BepInPluginLoader.Log.LogWarning($"屏幕距离：{centerDistance}   世界距离: {worldDistance}");
+                    // 距离检查
+                    if (worldDistance > maxDistance)
+                        continue;
+
+                    // 遮挡检测（参考OldSlient的射线检测）
+                    if (AimConfig.isBlocked.Value)
+                    {
+                        Ray ray = new Ray(heroPos, direction);
+                        var hits = Physics.RaycastAll(ray, worldDistance);
+                        
+                        // 检查是否有遮挡物
+                        bool isBlocked = hits.Any(hit => 
+                            hit.collider.gameObject.layer == 0 || 
+                            hit.collider.gameObject.layer == 30 || 
+                            hit.collider.gameObject.layer == 31 || 
+                            hit.collider.gameObject.tag == "Monster_Shield"
+                        );
+                        
+                        if (isBlocked) 
+                            continue;
+                    }
+
+                    // 找到更接近屏幕中心的目标
+                    if (centerDistance < bestCenterDistance)
+                    {
+                        bestCenterDistance = centerDistance;
+
+                        // 只存储目标对象，不计算具体坐标
+                        bestTarget.targetObject = monster;
+                        bestTarget.screenCenterDistance = centerDistance; // 存储屏幕距离用于调试显示
+                        bestTarget.worldDistance = worldDistance;
+                        Vector3 position2 = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).position;
+                        Vector3 forward = bestTarget.targetObject.BodyPartCom.gameTrans.forward;
+                        Vector3 vector2 = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
+                        Vector3 point = new Vector3(position2.x + 3f * forward.x, position2.y + vector2.y / 4f, position2.z + 3f * forward.z);
+                        bestTarget.point = point;
+                        bestTarget.position = new Vector3(position2.x, position2.y + vector2.y / 4f, position2.z);
+                        bestTarget.foot = bestTarget.targetObject.BodyPartCom.gameTrans.position;
+                        bestTarget.forward = forward;
+                    }
+                }
+                catch (Exception)
+                {
+                    // IL2CPP异常处理
+                    continue;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 检查目标是否有效（参考OldSlient实现）
+        /// </summary>
+        private bool IsValidTarget(NewPlayerObject monster)
+        {
+            if (monster?.playerProp == null || monster.gameTrans == null)
+                return false;
+
+            // 检查死亡状态
+            if (monster.playerProp.HP <= 0f || monster.playerProp.Dead == 1 || !monster.IsLive())
+                return false;
+
+
+            // 检查石化状态
+            if (!AimConfig.lockPetrochemical.Value && monster.IsPetrochemical())
+                return false;
+
+            return true;
+        }
+
+        /// <summary>
+        /// 实时计算最佳瞄准位置（替代原LockMonster）
+        /// </summary>
+        public static Vector3 GetBestAimPosition() { 
+
+
+            Vector3 lockPos = new Vector3();
+            lockPos = Vector3.zero;
+            
+            if (bestTarget.targetObject?.BodyPartCom == null)
+                return lockPos;
+
+            Transform weakTrans = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true);
+            if (weakTrans == null)
+                return lockPos;
+
+            // 实时计算瞄准位置（优先弱点）
+            if (AimConfig.isCheckMonsterWeakness.Value)
+            {
+                lockPos = weakTrans.position;
+            }
+            else
+            {
+                lockPos = bestTarget.targetObject.gameTrans.position;
+            }
+
+            // 应用Y轴偏移（参考OldSlient实现）
+            Vector3 localScale = weakTrans.localScale;
+            lockPos = new Vector3(
+                lockPos.x, 
+                lockPos.y + localScale.y / 4f, 
+                lockPos.z
+            );
+
+            return lockPos;
+        }
+
+        /// <summary>
+        /// 获取最佳目标ID（替代原LockMonsterRID）
+        /// </summary>
+        public static int GetBestTargetID()
+        {
+            if (bestTarget.targetObject?.playerProp == null)
+                return 0;
+
+            return bestTarget.targetObject.playerProp.ID;
+        }
+
+        /// <summary>
+        /// 获取最佳目标对象ID
+        /// </summary>
+        public static int GetBestTargetObjectID()
+        {
+            if (bestTarget.targetObject == null)
+                return 0;
+
+            return bestTarget.targetObject.ObjectID;
+        }
+
+        /// <summary>
+        /// 检查是否有有效的瞄准目标
+        /// </summary>
+        public static bool HasValidTarget()
+        {
+            return bestTarget.targetObject != null;
+        }
+
+        /// <summary>
+        /// 获取目标详细信息（用于调试）
+        /// </summary>
+        public static string GetTargetInfo()
+        {
+            if (bestTarget.targetObject == null)
+                return "No valid target";
+
+            bool hasWeakness = bestTarget.targetObject.BodyPartCom?.GetWeakTrans(true) != null;
+            return $"Target: ID={GetBestTargetID()}, Distance={bestTarget.worldDistance:F2}m, " +
+                   $"ScreenDistance={bestTarget.screenCenterDistance:F4}, HasWeakness={hasWeakness}, Position: {bestTarget.position}";
+        }
+
+        /// <summary>
+        /// 要射击的怪是不是存在
+        /// </summary>
+        private static bool IsValidTargetForAiming(NewPlayerObject target)
+        {
+            if (target?.playerProp == null )
+                return false;
+
+            return target.IsLive();
+        }
 
         /**
          弱点放大
@@ -85,10 +331,10 @@ namespace GuGuMod.Mods.Aim
 
             }
         }
+
         [HarmonyPatch(typeof(CArgBase), "CheckHitWeakness")]
         public class CheckHitWeakness
         {
-            
             public static bool Prefix(CSkillBase skill, ref bool __result)
             {
                 if (AimConfig.weakReSize.Value)
@@ -100,501 +346,280 @@ namespace GuGuMod.Mods.Aim
             }
         }
 
-        /**
-         使用GetRangeMonster 实现LockMonster
-         */
-        public static bool LockMonster(out Vector3 lockPos) {
-
-            lockPos = new Vector3();
-            if (!AimConfig.slientAim.Value) {
-                return false;
-            }
-            if (WarGetTargetManager.Instance == null)
-            {
-                BepInPluginLoader.Log.LogWarning("获取 WarGetTargetManager 失败，执行原有逻辑");
-                return false;
-            }
-            Il2CppSystem.Collections.Generic.List<int> monsterLst = WarGetTargetManager.Instance.GetRangeMonster(
-                AimConfig.searchAngle.Value,
-                AimConfig.searchDis.Value,
-                AimConfig.lockHideDoor.Value,
-                default,
-                default,
-                AimConfig.lockSumm.Value,
-                AimConfig.isBlocked.Value,
-                AimConfig.lockPetrochemical.Value,
-                AimConfig.isCheckMonsterCenter.Value,
-                AimConfig.isCheckHeight.Value,
-                AimConfig.heightThreshold.Value,
-                AimConfig.searchByDistance.Value,
-                AimConfig.lockCanDestroy.Value,
-                AimConfig.perform.Value,
-                AimConfig.isIgnoreWudi.Value,
-                AimConfig.isMonsterFirst.Value,
-                AimConfig.lockExplode.Value,
-                AimConfig.canDesLockAngle.Value,
-                AimConfig.isCheckMonsterWeakness.Value,
-                default
-                );
-
-          //  BepInPluginLoader.Log.LogWarning(string.Format("获取到 {0} 个怪物", monsterLst.Count));
-            if (monsterLst == null || monsterLst.Count == 0) {
-                return false;
-            }
-
-           /* for (int i = 0; i < monsterLst.Count; i++) {
-                NewPlayerObject lockMonster = NewPlayerManager.GetPlayer(monsterLst[i]);
-                if (lockMonster == null) {
-                    continue;
-                }
-                Transform weakTrans = FindChildrenWithTag(lockMonster.gameTrans, WEAKNESS_TAG);
-                if (weakTrans == null)
-                {
-                    BepInPluginLoader.Log.LogWarning("没有获取到弱点Trans");
-                    continue;
-                }
-                BepInPluginLoader.Log.LogWarning(monsterLst[i] + ":" + lockMonster.FightType +    "    weakTrans Tag:" + weakTrans.tag + " position:" + weakTrans.position);
-                
-                Renderer weakRenderer = weakTrans.GetComponent<Renderer>();
-                if (weakRenderer == null)
-                {
-                    BepInPluginLoader.Log.LogWarning("没有获取到弱点Renderer");
-    
-                }
-                Collider weakCollider = weakTrans.GetComponent<Collider>();
-                if (weakCollider == null)
-                {
-                    BepInPluginLoader.Log.LogWarning("没有获取到弱点Collider");
-                }
-                BepInPluginLoader.Log.LogWarning("\n\n");
-            }*/
-
-          
-            NewPlayerObject lockMonster = NewPlayerManager.GetPlayer(monsterLst[0]);
-            if (lockMonster == null || lockMonster.gameTrans == null || lockMonster.playerProp.Dead == 1 || lockMonster.playerProp.HP <= 0f) {
-               // BepInPluginLoader.Log.LogWarning("第一个怪物为NULL");
-                return false;
-            }
-            lockPos = lockMonster.gameTrans.position; 
-            //找出弱点位置,开启弱点扫描
-            if (AimConfig.isCheckMonsterWeakness.Value && lockMonster.BodyPartCom != null)
-            {
-                    Transform weakTrans = lockMonster.BodyPartCom.GetWeakTrans(true);
-                    if (weakTrans != null)
-                    {
-                        //BepInPluginLoader.Log.LogWarning("weakTrans Tag:" + weakTrans.tag + " position:" + weakTrans.position);
-                        lockPos = weakTrans.position;
-                        return true;
-                    }
-            }
-            return true;
-        }
-
-
-        public static int LockMonsterRID()
-        {
-            int lockId = 0;
-            if (!AimConfig.slientAim.Value)
-            {
-                return lockId;
-            }
-            if (WarGetTargetManager.Instance == null)
-            {
-                BepInPluginLoader.Log.LogWarning("获取 WarGetTargetManager 失败，执行原有逻辑");
-                return lockId;
-            }
-            Il2CppSystem.Collections.Generic.List<int> monsterLst = WarGetTargetManager.Instance.GetRangeMonster(
-                AimConfig.searchAngle.Value,
-                AimConfig.searchDis.Value,
-                AimConfig.lockHideDoor.Value,
-                default,
-                default,
-                AimConfig.lockSumm.Value,
-                AimConfig.isBlocked.Value,
-                AimConfig.lockPetrochemical.Value,
-                AimConfig.isCheckMonsterCenter.Value,
-                AimConfig.isCheckHeight.Value,
-                AimConfig.heightThreshold.Value,
-                AimConfig.searchByDistance.Value,
-                AimConfig.lockCanDestroy.Value,
-                AimConfig.perform.Value,
-                AimConfig.isIgnoreWudi.Value,
-                AimConfig.isMonsterFirst.Value,
-                AimConfig.lockExplode.Value,
-                AimConfig.canDesLockAngle.Value,
-                AimConfig.isCheckMonsterWeakness.Value,
-                default
-                );
-
-            //  BepInPluginLoader.Log.LogWarning(string.Format("获取到 {0} 个怪物", monsterLst.Count));
-            if (monsterLst == null || monsterLst.Count == 0)
-            {
-                return lockId;
-            }
-
-            /* for (int i = 0; i < monsterLst.Count; i++) {
-                 NewPlayerObject lockMonster = NewPlayerManager.GetPlayer(monsterLst[i]);
-                 if (lockMonster == null) {
-                     continue;
-                 }
-                 Transform weakTrans = FindChildrenWithTag(lockMonster.gameTrans, WEAKNESS_TAG);
-                 if (weakTrans == null)
-                 {
-                     BepInPluginLoader.Log.LogWarning("没有获取到弱点Trans");
-                     continue;
-                 }
-                 BepInPluginLoader.Log.LogWarning(monsterLst[i] + ":" + lockMonster.FightType +    "    weakTrans Tag:" + weakTrans.tag + " position:" + weakTrans.position);
-
-                 Renderer weakRenderer = weakTrans.GetComponent<Renderer>();
-                 if (weakRenderer == null)
-                 {
-                     BepInPluginLoader.Log.LogWarning("没有获取到弱点Renderer");
-
-                 }
-                 Collider weakCollider = weakTrans.GetComponent<Collider>();
-                 if (weakCollider == null)
-                 {
-                     BepInPluginLoader.Log.LogWarning("没有获取到弱点Collider");
-                 }
-                 BepInPluginLoader.Log.LogWarning("\n\n");
-             }*/
-
-
-            NewPlayerObject lockMonster = NewPlayerManager.GetPlayer(monsterLst[0]);
-            if (lockMonster == null || lockMonster.gameTrans == null || lockMonster.playerProp.Dead == 1 || lockMonster.playerProp.HP <= 0f)
-            {
-                // BepInPluginLoader.Log.LogWarning("第一个怪物为NULL");
-                return lockId;
-            }
-            lockId = lockMonster.playerProp.ID;
-          
-            return lockId;
-        }
-
-        /**
-         这里是 发射子弹的那种
-         瞄准时，返回瞄准的坐标，使用WaegetTargetManager的锁定功能
-         */
         [HarmonyPatch(typeof(CArgBase), "CrtArgSightAccPos")]
-        class CrtArgSightAccPosHook
-        {
-            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon,ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value) {
-                    return true;
-                }
-                
-                bool lockSuccess = LockMonster(out __result);
-
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-
-        //这个一般是start未知
-        [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePos")]
-        class CrtArgSightCentrePosHook
+        public class SightAccPosHook
         {
             public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
             {
-                if (!AimConfig.slientAim.Value)
+                //BepInPluginLoader.Log.LogWarning(GetTargetInfo());
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
                 {
-                    return true;
-                }
-                if (WarGetTargetManager.Instance == null)
-                {
-                    BepInPluginLoader.Log.LogWarning("[CrtArgSightCentrePosHook] 获取 WarGetTargetManager 失败，执行原有逻辑");
-                    return true;
-                }
+                    // 实时计算瞄准位置
 
-                bool lockSuccess = LockMonster( out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
+                    //__result = GetBestAimPosition();
+                    __result = bestTarget.position;
+                   return false;
+                    
+                }
+                return true;
             }
         }
+
         [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePosByDis")]
-        class CrtArgSightCentrePosByDisHook
+        public class SightCentrePosByDisHook
         {
             public static bool Prefix(CSkillBase skill, float inner, float outside, float dis, ref Vector3 __result)
             {
-                if (!AimConfig.slientAim.Value)
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
                 {
-                    return true;
-                }
-
-                bool lockSuccess = LockMonster( out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-
-        /**
-         这里是 镭射武器的追踪
-         */
-        [HarmonyReversePatch]
-        [HarmonyPatch(typeof(CUnityUtility), "GetRayByScreenCenterPos")]
-        public static Ray Original_GetRayByScreenCenterPos(Camera camera)
-        {
-            // 这个空实现会被Harmony替换为原方法
-            return default;
-        }
-        [HarmonyPatch(typeof(CUnityUtility), "GetRayByScreenCenterPos")]
-        public class GetRayByScreenCenterPosHook
-        {
-
-            private static bool Prefix(Camera camera, ref Ray __result)
-            {
-                // 如果是从LockMonster调用的，则返回原始射线
-                if (isLockMonsterActive)
-                {
-                    __result = Original_GetRayByScreenCenterPos(camera);
-                    return false; // 跳过原方法
-                }
-
-                // 正常逻辑：调用LockMonster并返回其结果
-                var lockPos = new Vector3();
-                isLockMonsterActive = true;
-                //需要用小手枪开一枪
-                bool lockSuccess = LockMonster(out lockPos);
-                isLockMonsterActive = false;
-                if (!lockSuccess)
-                    return true;
-
-                __result = new Ray(camera.transform.position,
-                             (lockPos - camera.transform.position).normalized);
-                return false; // 跳过原方法
-            }
-        }
-
-        /**
-         彩虹类，飞剑类，飞针类的追踪
-         */
-        [HarmonyPatch(typeof(TraceLineCartoon), "GetEndPos")]
-        public class TraceLineCartoonEndPos
-        {
-             static bool Prefix(ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-  
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(TraceCartoon), "GetEndPos")]
-        public class TraceCartoonEndPos
-        {
-            static bool Prefix(ref TraceCartoon __instance)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-      
-                Vector3 result = new Vector3();
-                bool lockSuccess = LockMonster( out result);
-                __instance.m_End = result;
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(TraceIntensifyLineCartoon), "GetEndPos")]
-        public class TraceIntensifyLineCartoonEndPos
-        {
-            static bool Prefix(ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-    
-                bool lockSuccess = LockMonster( out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(SplitTraceCartoon), "GetEndPos")]
-        public class SplitTraceCartoonEndPos
-        {
-            static bool Prefix(ref Vector3 __result, ref SplitTraceCartoon __instance)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-     
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(DelegateCurveCartoon), "GetEndPos")]
-        public class DelegateCurveCartoonEndPos
-        {
-            static bool Prefix(ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(CurveCartoon), "GetEndPos")]
-        public class CurveCartoonEndPos
-        {
-            static bool Prefix(ref Vector3 __result, ref CurveCartoon __instance)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(HoverTraceCartoon), "GetEndPos")]
-        public class HoverTraceCartoonEndPos
-        {
-            static bool Prefix(ref Vector3 __result, ref HoverTraceCartoon __instance)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-          
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(CArgBase), "GetCartoonEnd")]
-        public class GetCartoonEndHook
-        {
-            static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-    
-       
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(CArgBase), "GetBulletCurPos")]
-        public class GetBulletCurPosHook
-        {
-            static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-
-
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(CServerArg), "GetCurBulletFinalPos")]
-        public class GetCurBulletFinalPosHook
-        {
-            static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-
-
-                bool lockSuccess = LockMonster( out __result);
-                if (!lockSuccess)
-                    return true;
-                return false;
-            }
-        }
-
-        [HarmonyPatch(typeof(ThrowByPowerCartoon), "GetFinal")]
-        public class ThrowByPowerCartoonFinalPos
-        {
-            static bool Prefix(ref Vector3 __result, ref ThrowByPowerCartoon __instance)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-    
-                bool lockSuccess = LockMonster(out __result);
-                if (!lockSuccess)
-                    return true;
-
-                return false;
-            }
-        }
-        
-        [HarmonyPatch(typeof(SplitArrowCartoon), "LockTargetSecond")]
-        public class SplitArrowCartoonLock
-        {
-            static bool Prefix(CSkillBase skill, bool lockWeakness, float lockAngle, float lockDis, ref SplitArrowCartoon.ArrowData arrow,ref SplitArrowCartoon __instance)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-                else {
-                    lockWeakness = true;
-                    lockAngle = AimConfig.searchAngle.Value;
-                    lockDis = 1000f;
-                }
-
-               return true;
-            }
-        }
-
-        /**
-         璇玑
-         */
-        [HarmonyPatch(typeof(CArgBase), "GetAimTarget")]
-        public class GetAimTargetLock
-        {
-            static bool Prefix(CSkillBase skill, ref int __result)
-            {
-                if (!AimConfig.slientAim.Value)
-                {
-                    return true;
-                }
-                else
-                {
-                    __result = LockMonsterRID();
+                    //__result = GetBestAimPosition();
+                    __result = bestTarget.position;
                     return false;
                 }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(CArgBase), "GetBulletCurPos")]
+        public class BulletCurPosHook
+        {
+            public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+
+                    __result = bestTarget.point;
+                    return false;
+                    
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePos")]
+        public class SightCentrePosHook
+        {
+            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    if (skill.SkillID == 1410)
+                    {
+                        // 实时获取怪物中心位置
+                        __result = new Vector3(bestTarget.foot.x, bestTarget.foot.y, bestTarget.foot.z);
+                    }
+                    else
+                    {
+                        Vector3 position = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).position;
+                        Vector3 localScale = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
+                        __result = new Vector3(position.x, position.y + localScale.y / 4f, position.z);
+
+                    }
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        // 火麟右键 + 刺猬右键
+        [HarmonyPatch(typeof(CArgBase), "CrtArgSightFakerAnglePos")]
+        public class SightFakerAngleHook
+        {
+            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, float signangle, int maxindex, float offset, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    //__result = GetBestAimPosition();
+                    __result = bestTarget.position;
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(CArgBase), "CrtArgCameraCenterPos")]
+        public class CameraCenterPosHook
+        {
+            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    // 实时计算瞄准位置
+                    //Vector3 aimPos = GetBestAimPosition();
+
+                    //Vector3 localScale = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
+                    //    Vector3 forward = bestTarget.targetObject.gameTrans.forward;
+                    //    __result = new Vector3(aimPos.x + 3f * forward.x, aimPos.y + localScale.y / 4f, aimPos.z + 3f * forward.z);
+                    //    return false;
+                    __result = bestTarget.point;
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(CArgBase), "GetCartoonStart")]
+        public class CartoonStartHook
+        {
+            public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    __result = bestTarget.position;
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(CArgBase), "GetCartoonEnd")]
+        public class CartoonEndHook
+        {
+            public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    __result = bestTarget.position;
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(CServerArg), "GetCurBulletFinalPos")]
+        public class BulletFinalPosHook
+        {
+            public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    __result = bestTarget.position;
+                    return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(TraceLineCartoon), "GetEndPos")]
+        public class LineTracer
+        {
+            public static void Postfix(ref Vector3 __result, ref TraceLineCartoon __instance)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    __result = bestTarget.position;
+
+                }
 
             }
         }
+        [HarmonyPatch(typeof(CActionBase), "NormalLockTarget")]
+        public class NormalLockTarget
+        {
+            public static void Postfix(CSkillBase skill, Il2CppSystem.Collections.Generic.List<float> args, GO_ENUM.LockShape shape = GO_ENUM.LockShape.None)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                   IsValidTargetForAiming(bestTarget.targetObject)) { 
+                    Il2CppSystem.Collections.Generic.List<int> list = new Il2CppSystem.Collections.Generic.List<int>();
+                    list.Add(bestTarget.targetObject.ObjectID);
+                    WarGetTargetManager.m_instance.m_RangeMonsterList = list;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(TraceIntensifyLineCartoon), "GetEndPos")]
+        public class TraceIntensify
+        {
+          
+            private static void Postfix(ref Vector3 __result, ref TraceIntensifyLineCartoon __instance)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                   IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    // 实时计算瞄准位置
+                    __result = bestTarget.position;
+
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(CUnityUtility), "GetRayByScreenCenterPos")]
+        public class ScreenCenterRayHook
+        {
+            public static bool Prefix(Camera camera, ref Ray __result)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    // 实时计算瞄准位置
+                    Vector3 position = CameraManager.MainCamera.position;
+                    __result = new Ray(position, bestTarget.position - position);
+                    return false;
+
+                }
+                return true;
+            }
+        }
+
+       // 路飞，子弹堵脸
+       [HarmonyPatch(typeof(CArgBase), "CrtArgMuzzlePos")]
+        public class MuzzlePosHook
+        {
+            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+            {
+                if (AimConfig.muzzleAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    // 实时计算瞄准位置
+                    Vector3 aimPos =  GetBestAimPosition();
+                 
+                    if (HeroCameraManager.HeroObj.BulletPreFormCom.playerProp.CurWeapon.Contains(1509))
+                        {
+                        __result = new Vector3
+                        {
+                            x = bestTarget.position.x,
+                            y = bestTarget.position.y + bestTarget.forward.y + 2f,
+                            z = bestTarget.position.z   
+                        };
+                    }
+                        else
+                        {
+                        __result = bestTarget.point;
+                    }
+                        return false;
+                    
+                }
+                return true;
+            }
+        }
+
+        // 纷飞的散射
+        [HarmonyPatch(typeof(SplitTraceCartoon), "Enable")]
+        public class SplitTraceCartoonHook
+        {
+            public static bool Prefix(CSkillBase skill, Vector3 start, ref Vector3 end, int pierce, float distance, float speed, GO_ENUM.OBJ_TYPE targettype, UnityEngine.Object effect, float liveTime, UnityEngine.Object traileffect, float effectlivetime, float nullLockAngle, bool lockWeakness, bool forwardModel)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                   
+                    end =  GetBestAimPosition();
+
+                }
+                return true;
+            }
+        }
+
 
     }
 }

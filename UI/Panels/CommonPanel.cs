@@ -302,6 +302,11 @@ namespace GuGuMod.UI.Panels
                 AttributeConfig.shake.Value = val;
             });
 
+
+
+
+
+
         }
     }
 }

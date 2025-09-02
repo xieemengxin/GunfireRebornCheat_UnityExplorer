@@ -16,7 +16,7 @@ namespace GuGuMod.Mods.Heros
         public int HeroId { get; set; }
         public GameObject contentPanel { get; set; }
 
-        private static int CareerID = 110;
+        private static int CareerID = 111;
 
         private static string CareerName = "行者";
         public Monkey()
@@ -124,27 +124,7 @@ namespace GuGuMod.Mods.Heros
 
             }
         }
-        /**
-         猴子E集火
-         */
-        [HarmonyPatch(typeof(CActionBase), "IgnoreCurVictimOnceAfterHit")]
-        public class MonkeyHitOne
-        {
-
-            public static bool Prefix(CSkillBase skill)
-            {
-                if (HeroConfig.monkeyUp.Value)
-                {
-                    return false;
-
-                }
-               
-
-                return true;
-
-            }
-        }
-
+   
 
         [HarmonyPatch(typeof(RangeSpreadCartoon), "EnableShow")]
         public class RangeSpreadCartoonEnableShow
