@@ -654,7 +654,7 @@ namespace GuGuMod.Mods.Aim
         {
 
             private static readonly float turnDistance = 2f; // 穿透距离阈值
-            private static readonly float turnSpeed = 25f; // 转向速度
+            private static  float turnSpeed = 25f; // 转向速度
 
 
             public static bool Prefix(ref GrenadeTrigger __instance)
@@ -665,10 +665,9 @@ namespace GuGuMod.Mods.Aim
                     if (!AimConfig.bulletNoCollider.Value)
                         return true;
 
-                    int bulletId = __instance.GetInstanceID();
-                    float currentTime = UnityEngine.Time.fixedTime;
-
-                    // 检查转向冷却
+                    if (AttributeConfig.bulletSpeedUp.Value) {
+                        turnSpeed = AttributeConfig.bulletSpeed.Value;
+                    }
 
 
                     UnityEngine.Vector3 currentPos = __instance.transform.position;

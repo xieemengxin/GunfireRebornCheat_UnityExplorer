@@ -28,7 +28,8 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> noCollider;
         public static ConfigElement<bool> shake;
 
-
+        public static ConfigElement<bool> bulletSpeedUp;
+        public static ConfigElement<int> bulletSpeed;
 
         public static void CreateConfigElements() {
             infiniteAmmo = new("无限子弹",
@@ -58,6 +59,9 @@ namespace GuGuMod.Mods.configs
             noCollider = new("穿墙", "穿墙", true);
          
             shake = new("去除屏幕震动", "去除屏幕震动", true);
+
+            bulletSpeedUp = new("自定义子弹速度", "自定义子弹速度", true);
+            bulletSpeed = new("子弹速度", "子弹速度", 100);
         }
 
     }

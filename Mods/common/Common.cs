@@ -132,6 +132,14 @@ namespace GuGuMod.Mods.common
                     __result.ClientCurBullet = __result.MaxBullet;
                 }
 
+                // 子弹速度
+                if (AttributeConfig.bulletSpeedUp.Value) {
+                    __result.BulletSpeed = AttributeConfig.bulletSpeed.Value;
+                }
+
+                // 攻击距离
+                __result.AttDis = AttributeConfig.attDis.Value;
+                __result.AttDistance = AttributeConfig.attDis.Value;
 
 
             }
@@ -310,9 +318,11 @@ namespace GuGuMod.Mods.common
                     return false;
                 }
 
-                if (attr == STR_ENUM.INFO_PROP_LIST.BulletSpeed) {
-                    __result = AttributeConfig.radius.Value;
+                if (attr == STR_ENUM.INFO_PROP_LIST.BulletSpeed && AttributeConfig.bulletSpeedUp.Value) {
+                    __result = AttributeConfig.bulletSpeed.Value;
                 }
+
+
 
                 return true;
             }

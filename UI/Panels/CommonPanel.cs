@@ -306,6 +306,43 @@ namespace GuGuMod.UI.Panels
 
 
 
+            //第10
+            GameObject row10 = UIFactory.CreateUIObject("optionrow10", this.ContentRoot);
+            UIFactory.SetLayoutElement(row10, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row10, false, false, true, true, 5, 2, 2, 2, 2);
+
+      
+            GameObject bulletSpeedUpObj = UIFactory.CreateToggle(row10, "bulletSpeedUpToggle", out Toggle bulletSpeedToggle, out Text bulletSpeedToggleText);
+            UIFactory.SetLayoutElement(bulletSpeedUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
+            bulletSpeedToggleText.text = "自定义子弹速度";
+            bulletSpeedToggle.isOn = AttributeConfig.bulletSpeedUp.Value;
+            AttributeConfig.bulletSpeedUp.OnValueChanged += (bool val) => bulletSpeedToggle.isOn = val;
+            bulletSpeedToggle.onValueChanged.AddListener((bool val) => {
+                AttributeConfig.bulletSpeedUp.Value = val;
+            });
+  
+            Text bulletSpeedLabel = UIFactory.CreateLabel(row10, "bulletSpeedLabel", "子弹速度");
+            UIFactory.SetLayoutElement(bulletSpeedLabel.gameObject, minHeight: 25, minWidth: 120, flexibleWidth: 650);
+            InputFieldRef bulletSpeedInput = UIFactory.CreateInputField(row10, "bulletSpeedInput", "子弹速度");
+            UIFactory.SetLayoutElement(bulletSpeedInput.UIRoot, minHeight: 25, minWidth: 120, flexibleWidth: 650);
+            bulletSpeedInput.Text = AttributeConfig.bulletSpeed.Value.ToString();
+            bulletSpeedInput.OnValueChanged += (string val) => {
+                try
+                {
+                    if (int.TryParse(val, out int value))
+                    {
+                        AttributeConfig.bulletSpeed.Value = value;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    GuGuCore.Log($"解析输入值错误: {ex.Message}");
+                }
+            };
+            AttributeConfig.bulletSpeed.OnValueChanged += (int val) => {
+                if (bulletSpeedInput != null && bulletSpeedInput.Component != null)
+                    bulletSpeedInput.Text = val.ToString();
+            };
 
 
 
