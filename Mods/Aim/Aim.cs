@@ -613,7 +613,7 @@ namespace GuGuMod.Mods.Aim
                     IsValidTargetForAiming(bestTarget.targetObject))
                 {
                    
-                    end =  GetBestAimPosition();
+                    end = bestTarget.position;
 
                 }
                 return true;
