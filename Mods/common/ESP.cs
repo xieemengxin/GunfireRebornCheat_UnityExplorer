@@ -1,4 +1,5 @@
 ﻿using DataHelper;
+using GuGuMod.Mods.configs;
 using Il2CppSystem.Collections.Generic;
 using System;
 using System.Collections.Generic;
