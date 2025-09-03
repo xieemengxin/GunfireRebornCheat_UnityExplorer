@@ -144,6 +144,54 @@ namespace GuGuMod.Mods.common
 
             }
         }
+
+                // Token: 0x0200002C RID: 44
+        [HarmonyPatch(typeof(CCartoonBase), "GetVictimPierceCost")]
+        public class pierce
+        {
+            // Token: 0x06000069 RID: 105 RVA: 0x00004F6A File Offset: 0x0000316A
+            public static bool Prefix(CSkillBase skill, int targetID, ref int __result)
+            {
+                if (AttributeConfig.Pirece.Value)
+                {
+                    __result = -1;
+                    return false;
+                }
+                return true;
+            }
+
+            // Token: 0x0600006A RID: 106 RVA: 0x00004F79 File Offset: 0x00003179
+            public pierce()
+            {
+            }
+        }
+
+        [HarmonyPatch(typeof(NewItemCache), "GetItemProp")]
+        public class ItemHack
+        {
+            // Token: 0x0600005F RID: 95 RVA: 0x00004E3C File Offset: 0x0000303C
+            public static void Postfix(int itemid, ref NewItemProp __result)
+            {
+                __result.Enable = 1;
+
+                if (AttributeConfig.attSpeed.Value)
+                {
+
+                    Il2CppSystem.Collections.Generic.List<int> list = new Il2CppSystem.Collections.Generic.List<int>(4);
+                    list.Add(AttributeConfig.attSpeedval.Value);
+                    list.Add(0);
+                    list.Add(0);
+                    list.Add(AttributeConfig.attSpeedval.Value);
+                    __result.AttSpeed = list;
+                }
+            }
+
+            // Token: 0x06000060 RID: 96 RVA: 0x00004EFC File Offset: 0x000030FC
+            public ItemHack()
+            {
+            }
+        }
+        
         [HarmonyPatch(typeof(HeroAttackCtrl), "GetIsReload")]
         public class GetIsReload
         {
