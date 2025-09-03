@@ -27,6 +27,10 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> airWall;
         public static ConfigElement<bool> noCollider;
         public static ConfigElement<bool> shake;
+        public static ConfigElement<bool> attSpeed;
+        public static ConfigElement<int> attSpeedval;
+        public static ConfigElement<bool> esp;
+        public static ConfigElement<bool> Pirece;
 
         public static ConfigElement<bool> bulletSpeedUp;
         public static ConfigElement<int> bulletSpeed;
@@ -53,11 +57,17 @@ namespace GuGuMod.Mods.configs
             airJump = new("踏空跳", "踏空跳", true);
             attDis = new("攻击距离", "攻击距离", 30f);
 
+            attSpeed = new("攻击速度", "攻击速度", true);
+            attSpeedval = new("攻击速度值", "攻击速度", 10000);
+
             pickUpRadius = new("拾取范围", "拾取范围", 5f);
 
             airWall = new("去除空气墙", "去除空气墙", true);
             noCollider = new("穿墙", "穿墙", true);
-         
+
+            Pirece = new("穿透", "穿透", true);
+
+            esp = new("怪物透视", "怪物透视", true);
             shake = new("去除屏幕震动", "去除屏幕震动", true);
 
             bulletSpeedUp = new("自定义子弹速度", "自定义子弹速度", true);
