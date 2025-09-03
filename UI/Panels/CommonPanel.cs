@@ -12,6 +12,7 @@ using GuGuMod.Mods.Utils;
 
 namespace GuGuMod.UI.Panels
 {
+
     class CommonPanel:UEPanel
     {
         public CommonPanel(UIBase owner) : base(owner)
