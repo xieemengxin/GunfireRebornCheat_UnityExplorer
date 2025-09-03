@@ -198,5 +198,13 @@ namespace GuGuMod.Mods.common
                 }
             }
         }
+
+        private void Update()
+        {
+            if (AttributeConfig.esp.Value)
+            {
+                WeaponInscriptionMgr.Instance.RealShowTar();
+            }
+        }
     }
 }
