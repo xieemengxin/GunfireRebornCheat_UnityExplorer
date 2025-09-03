@@ -236,6 +236,48 @@ namespace GuGuMod.UI.Panels
                 attDisTitle.text = "攻击距离: " + val.ToString("0.00");
             });
 
+            // 新增的第七行 (原来的row7向下移动)
+            GameObject row7_new = UIFactory.CreateUIObject("optionRow7_new", this.ContentRoot);
+            UIFactory.SetLayoutElement(row7_new, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row7_new, false, false, true, true, 5, 2, 2, 2, 2);
+            
+            // 攻击射速开关
+            GameObject attSpeedObj = UIFactory.CreateToggle(row7_new, "attSpeedToggle", out Toggle attSpeedToggle, out Text attSpeedToggleText);
+            UIFactory.SetLayoutElement(attSpeedObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
+            attSpeedToggleText.text = "攻击射速增强"; // 或者 "攻击射速开关"
+            attSpeedToggle.isOn = AttributeConfig.attSpeed.Value;
+            AttributeConfig.attSpeed.OnValueChanged += (bool val) => attSpeedToggle.isOn = val;
+            attSpeedToggle.onValueChanged.AddListener((bool val) => {
+                AttributeConfig.attSpeed.Value = val;
+            });
+            
+            // 攻击射速值标题
+            Text attSpeedValLabel = UIFactory.CreateLabel(row7_new, "attSpeedValLabel", "攻击射速值");
+            UIFactory.SetLayoutElement(attSpeedValLabel.gameObject, minHeight: 25, minWidth: 120, flexibleWidth: 650);
+            
+            // 攻击射速输入框
+            InputFieldRef attSpeedValInput = UIFactory.CreateInputField(row7_new, "attSpeedValInput", "攻击射速值");
+            UIFactory.SetLayoutElement(attSpeedValInput.UIRoot, minHeight: 25, minWidth: 120, flexibleWidth: 650);
+            attSpeedValInput.Text = AttributeConfig.attSpeedval.Value.ToString();
+            attSpeedValInput.OnValueChanged += (string val) => {
+                try
+                {
+                    if (int.TryParse(val, out int value))
+                    {
+                        AttributeConfig.attSpeedval.Value = value;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // 假设 GuGuCore.Log 存在用于日志记录
+                    GuGuCore.Log($"解析攻击射速输入值错误: {ex.Message}");
+                }
+            };
+            AttributeConfig.attSpeedval.OnValueChanged += (int val) => {
+                if (attSpeedValInput != null && attSpeedValInput.Component != null)
+                    attSpeedValInput.Text = val.ToString();
+            };
+
             //第七行
             GameObject row7 = UIFactory.CreateUIObject("optionRow7", this.ContentRoot);
             UIFactory.SetLayoutElement(row7, minHeight: 25, flexibleWidth: 9999);
@@ -302,6 +344,16 @@ namespace GuGuMod.UI.Panels
             AttributeConfig.shake.OnValueChanged += (bool val) => shakeToggle.isOn = val;
             shakeToggle.onValueChanged.AddListener((bool val) => {
                 AttributeConfig.shake.Value = val;
+            });
+
+            // 新增的穿透开关
+            GameObject pireceObj = UIFactory.CreateToggle(row9, "pireceToggle", out Toggle pireceToggle, out Text pireceToggleText);
+            UIFactory.SetLayoutElement(pireceObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
+            pireceToggleText.text = "穿透"; // 穿透开关的显示文本
+            pireceToggle.isOn = AttributeConfig.Pirece.Value; // 绑定到 AttributeConfig.Pirece
+            AttributeConfig.Pirece.OnValueChanged += (bool val) => pireceToggle.isOn = val;
+            pireceToggle.onValueChanged.AddListener((bool val) => {
+                AttributeConfig.Pirece.Value = val;
             });
 
 
