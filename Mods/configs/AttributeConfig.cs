@@ -30,7 +30,6 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> attSpeed;
         public static ConfigElement<int> attSpeedval;
         public static ConfigElement<bool> esp;
-        public static ConfigElement<bool> Pirece;
 
         public static ConfigElement<bool> bulletSpeedUp;
         public static ConfigElement<int> bulletSpeed;
@@ -65,7 +64,7 @@ namespace GuGuMod.Mods.configs
             airWall = new("去除空气墙", "去除空气墙", true);
             noCollider = new("穿墙", "穿墙", true);
 
-            Pirece = new("穿透", "穿透", true);
+
 
             esp = new("怪物透视", "怪物透视", true);
             shake = new("去除屏幕震动", "去除屏幕震动", true);

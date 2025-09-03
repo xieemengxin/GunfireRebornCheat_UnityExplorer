@@ -347,17 +347,7 @@ namespace GuGuMod.UI.Panels
                 AttributeConfig.shake.Value = val;
             });
 
-            // 新增的穿透开关
-            GameObject pireceObj = UIFactory.CreateToggle(row9, "pireceToggle", out Toggle pireceToggle, out Text pireceToggleText);
-            UIFactory.SetLayoutElement(pireceObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
-            pireceToggleText.text = "穿透"; // 穿透开关的显示文本
-            pireceToggle.isOn = AttributeConfig.Pirece.Value; // 绑定到 AttributeConfig.Pirece
-            AttributeConfig.Pirece.OnValueChanged += (bool val) => pireceToggle.isOn = val;
-            pireceToggle.onValueChanged.AddListener((bool val) => {
-                AttributeConfig.Pirece.Value = val;
-            });
-
-
+       
 
             //第10
             GameObject row10 = UIFactory.CreateUIObject("optionrow10", this.ContentRoot);
