@@ -30,7 +30,7 @@ namespace GuGuMod.Mods.configs
 
         //璃
         public static ConfigElement<bool> liUp;
-        public static ConfigElement<bool> liEnergy;
+  
 
         //墨球增强
         public static ConfigElement<bool> moqiuUp;
@@ -59,7 +59,7 @@ namespace GuGuMod.Mods.configs
 
 
             liUp = new("璃强化", "璃强化", true);
-            liEnergy = new("璃满E", "璃满E", true);
+       
 
             moqiuUp = new("墨球", "墨球", true);
 

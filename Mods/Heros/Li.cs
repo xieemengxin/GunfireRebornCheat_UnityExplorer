@@ -56,15 +56,6 @@ namespace GuGuMod.Mods.Heros
             Text liTip = UIFactory.CreateLabel(row, "cardNumTitle", "Q自带火雨" );
             UIFactory.SetLayoutElement(liTip.gameObject, minHeight: 25, minWidth: 85);
 
-            GameObject liEnergyObj = UIFactory.CreateToggle(row, "liEnergyToggle", out Toggle liEnergyToggle, out Text liEnergyToggleText);
-            UIFactory.SetLayoutElement(liEnergyObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
-            liEnergyToggleText.text = "永远满E";
-            liEnergyToggle.isOn = HeroConfig.liEnergy.Value;
-            HeroConfig.liEnergy.OnValueChanged += (bool val) => liEnergyToggle.isOn = val;
-            liEnergyToggle.onValueChanged.AddListener((bool val) => {
-                HeroConfig.liEnergy.Value = val;
-            });
-
 
 
         }

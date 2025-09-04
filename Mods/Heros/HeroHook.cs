@@ -97,7 +97,7 @@ namespace GuGuMod.Mods.Heros
                     return false;
                 }
 
-               if (HeroConfig.liUp.Value && ((sid >= 3101 && sid <= 3120) || (sid >= 5022 && sid <= 5024) || (sid >= 5423 && sid <= 5424)))
+               if (HeroConfig.liUp.Value && ((sid >= 3101 && sid <= 3113) || (sid >= 3115 && sid <= 3120) || (sid >= 5022 && sid <= 5024) || (sid >= 5423 && sid <= 5424)))
                 {
                     __result = true;
                     return false;
@@ -143,10 +143,36 @@ namespace GuGuMod.Mods.Heros
                     __result = true;
                     return false;
                 }
-                
+
+                //玩家不会被击退
+                if (sid == 1044)
+                {
+                    __result = false;
+                    return false;
+                }
+
+                //玩家不会受减速
+                if (downSpeedState.Contains(sid))
+                {
+                    __result = false;
+                    return false;
+                }
+                // 腐蚀碎片，免疫减速的
+                if (noDownSpeedState.Contains(sid))
+                {
+                    __result = true;
+                    return false;
+                }
+
                 return true;
             }
         }
+
+        // 减速状态
+        private static List<int> downSpeedState = new List<int>() { 1003, 1011, 1012, 1111, 1205,1211, 1253, 1320, 1620,1860,32938, 20027 };
+        // 免疫减速状态
+        private static List<int> noDownSpeedState = new List<int>() { 1195,1196,1197 };
+
         [HarmonyPatch(typeof(GOStateCache), "HasStateSID")]
         public class HasStateSIDHook
         {
@@ -159,9 +185,21 @@ namespace GuGuMod.Mods.Heros
                     return false;
                 }
 
+                //玩家不会受减速
+                if (downSpeedState.Contains(statesid))
+                {
+                    __result = false;
+                    return false;
+                }
+                // 腐蚀碎片，免疫减速的
+                if (noDownSpeedState.Contains(statesid)) {
+                    __result = true;
+                    return false;
+                }
 
-                //小九导弹无CD
-                if (HeroConfig.xiaoJiu_Missel_nocd.Value && statesid == 32919)
+
+                    //小九导弹无CD
+                    if (HeroConfig.xiaoJiu_Missel_nocd.Value && statesid == 32919)
                 {
                     __result = true;
                     return false;
