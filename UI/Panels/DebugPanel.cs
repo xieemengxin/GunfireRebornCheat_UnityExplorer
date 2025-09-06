@@ -259,6 +259,33 @@ namespace GuGuMod.UI.Panels
                 Debug.dumpDice();
             };
 
+            ButtonRef dumpEnhace = UIFactory.CreateButton(buttonRow9, "dumpEnhace", "Dump S6 Dice");
+            UIFactory.SetLayoutElement(dumpEnhace.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpEnhace.OnClick += () =>
+            {
+                Debug.dumpEnhace();
+            };
+
+            ButtonRef dumpMonsterRelicData = UIFactory.CreateButton(buttonRow9, "dumpMonsterRelicData", "Dump S6 Dice");
+            UIFactory.SetLayoutElement(dumpMonsterRelicData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpMonsterRelicData.OnClick += () =>
+            {
+                Debug.dumpMonsterRelicData();
+            };
+
+
+
+            //第10行
+            GameObject buttonRow10 = UIFactory.CreateUIObject("buttonRow10", this.ContentRoot);
+            UIFactory.SetLayoutElement(buttonRow10, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow10, false, false, true, true, 5, 2, 2, 2, 2);
+
+            ButtonRef dumpNPC = UIFactory.CreateButton(buttonRow10, "dumpNPC", "Dump S6 Dice");
+            UIFactory.SetLayoutElement(dumpNPC.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpNPC.OnClick += () =>
+            {
+                Debug.dumpNPC();
+            };
 
         }
     }

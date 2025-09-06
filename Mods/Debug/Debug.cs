@@ -499,5 +499,40 @@ namespace GuGuMod.Mods.Debug
 
           
         }
+
+
+
+        internal static void dumpEnhace()
+        {
+            string filePath = Path.Combine(dumpPath, "Enhance.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.EnhanceData.GetInstance().EnhancesData, Formatting.Indented));
+                writer.Flush();
+            }
+        }
+
+
+        internal static void dumpMonsterRelicData()
+        {
+            string filePath = Path.Combine(dumpPath, "MonsterRelicData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.MonsterRelicData.GetInstance().m_RelicDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+        }
+
+
+        internal static void dumpNPC()
+        {
+            string filePath = Path.Combine(dumpPath, "FightNpcData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.FightNpcData.GetInstance().m_FightNpcDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
     }
 }
