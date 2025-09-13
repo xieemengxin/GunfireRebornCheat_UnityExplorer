@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Converters;
 using Il2CppSystem.Collections.Generic;
+using RemoteStorage;
 
 namespace GuGuMod.Mods.Debug
 {
@@ -531,6 +532,142 @@ namespace GuGuMod.Mods.Debug
             {
                 writer.Write(JsonConvert.SerializeObject(DataHelper.FightNpcData.GetInstance().m_FightNpcDataDict, Formatting.Indented));
                 writer.Flush();
+            }
+
+        }
+
+        internal static void dumpArchiveKey()
+        {
+            try
+            {
+                BepInPluginLoader.Log.LogInfo("=== Extracting Archive Encryption Parameters ===");
+
+                // Get the ArchiveVersion instance
+                var instance = RemoteStorage.ArchiveVersionInstance.Instance;
+                if (instance == null)
+                {
+                    BepInPluginLoader.Log.LogError("ArchiveVersionInstance.Instance is null!");
+                    return;
+                }
+
+                // Extract head (version header)
+                if (instance.head != null && instance.head.Length > 0)
+                {
+                    var hexHead = new StringBuilder();
+                    var pyHead = new StringBuilder("VERSION_HEADER = bytes.fromhex('");
+                    for (int i = 0; i < instance.head.Length; i++)
+                    {
+                        hexHead.Append($"{instance.head[i]:X2} ");
+                        pyHead.Append($"{instance.head[i]:X2}");
+                    }
+                    pyHead.Append("')");
+                    BepInPluginLoader.Log.LogInfo($"Head (Version Header) - Length: {instance.head.Length}");
+                    BepInPluginLoader.Log.LogInfo($"Head bytes (hex): {hexHead}");
+                    BepInPluginLoader.Log.LogInfo($"Python: {pyHead}");
+                }
+
+                // Extract key (AES key)
+                if (instance.key != null && instance.key.Length > 0)
+                {
+                    var hexKey = new StringBuilder();
+                    var pyKey = new StringBuilder("AES_KEY = bytes.fromhex('");
+                    for (int i = 0; i < instance.key.Length; i++)
+                    {
+                        hexKey.Append($"{instance.key[i]:X2} ");
+                        pyKey.Append($"{instance.key[i]:X2}");
+                    }
+                    pyKey.Append("')");
+                    BepInPluginLoader.Log.LogInfo($"AES Key - Length: {instance.key.Length}");
+                    BepInPluginLoader.Log.LogInfo($"Key bytes (hex): {hexKey}");
+                    BepInPluginLoader.Log.LogInfo($"Python: {pyKey}");
+                }
+
+                // Extract vector (AES IV)
+                if (instance.vector != null && instance.vector.Length > 0)
+                {
+                    var hexIV = new StringBuilder();
+                    var pyIV = new StringBuilder("AES_IV = bytes.fromhex('");
+                    for (int i = 0; i < instance.vector.Length; i++)
+                    {
+                        hexIV.Append($"{instance.vector[i]:X2} ");
+                        pyIV.Append($"{instance.vector[i]:X2}");
+                    }
+                    pyIV.Append("')");
+                    BepInPluginLoader.Log.LogInfo($"AES IV - Length: {instance.vector.Length}");
+                    BepInPluginLoader.Log.LogInfo($"IV bytes (hex): {hexIV}");
+                    BepInPluginLoader.Log.LogInfo($"Python: {pyIV}");
+                }
+
+                // Extract polynomial
+                ushort polynomial = ArchiveVersion.polynomial;
+                BepInPluginLoader.Log.LogInfo($"CRC16 Polynomial: 0x{polynomial:X4} ({polynomial})");
+
+                // Extract current version
+                byte curVersion = ArchiveVersion.curVersion;
+                BepInPluginLoader.Log.LogInfo($"Current Version: {curVersion} (0x{curVersion:X2})");
+
+                // Extract CRC table
+                var table = ArchiveVersion.table;
+                if (table != null && table.Length > 0)
+                {
+                    BepInPluginLoader.Log.LogInfo($"CRC16 Table - Length: {table.Length}");
+                    var pythonTable = new StringBuilder("CRC16_TABLE = [\n");
+                    for (int i = 0; i < table.Length; i++)
+                    {
+                        if (i % 8 == 0) pythonTable.Append("    ");
+                        pythonTable.Append($"0x{table[i]:X4}");
+                        if (i < table.Length - 1) pythonTable.Append(", ");
+                        if ((i + 1) % 8 == 0 && i < table.Length - 1) pythonTable.Append("\n");
+                    }
+                    pythonTable.Append("\n]");
+                    BepInPluginLoader.Log.LogInfo("Python format CRC table:");
+                    BepInPluginLoader.Log.LogInfo(pythonTable.ToString());
+
+                    // Save to file
+                    string path = System.IO.Path.Combine(BepInEx.Paths.BepInExRootPath, "archive_params.txt");
+                    var fullOutput = new StringBuilder();
+                    fullOutput.AppendLine("# Gunfire Archive Encryption Parameters");
+                    fullOutput.AppendLine($"# Extracted at: {DateTime.Now}");
+                    fullOutput.AppendLine();
+
+                    if (instance.head != null)
+                    {
+                        var pyHead = new StringBuilder("VERSION_HEADER = bytes.fromhex('");
+                        for (int i = 0; i < instance.head.Length; i++) pyHead.Append($"{instance.head[i]:X2}");
+                        pyHead.Append("')");
+                        fullOutput.AppendLine(pyHead.ToString());
+                    }
+
+                    if (instance.key != null)
+                    {
+                        var pyKey = new StringBuilder("AES_KEY = bytes.fromhex('");
+                        for (int i = 0; i < instance.key.Length; i++) pyKey.Append($"{instance.key[i]:X2}");
+                        pyKey.Append("')");
+                        fullOutput.AppendLine(pyKey.ToString());
+                    }
+
+                    if (instance.vector != null)
+                    {
+                        var pyIV = new StringBuilder("AES_IV = bytes.fromhex('");
+                        for (int i = 0; i < instance.vector.Length; i++) pyIV.Append($"{instance.vector[i]:X2}");
+                        pyIV.Append("')");
+                        fullOutput.AppendLine(pyIV.ToString());
+                    }
+
+                    fullOutput.AppendLine($"CRC16_POLYNOMIAL = 0x{polynomial:X4}");
+                    fullOutput.AppendLine($"CURRENT_VERSION = {curVersion}");
+                    fullOutput.AppendLine();
+                    fullOutput.AppendLine(pythonTable.ToString());
+
+                    System.IO.File.WriteAllText(path, fullOutput.ToString());
+                    BepInPluginLoader.Log.LogInfo($"All parameters saved to: {path}");
+                }
+
+                BepInPluginLoader.Log.LogInfo("=== Extraction Complete ===");
+            }
+            catch (Exception ex)
+            {
+                BepInPluginLoader.Log.LogError($"Error extracting archive parameters: {ex}");
             }
 
         }

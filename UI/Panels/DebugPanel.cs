@@ -287,6 +287,17 @@ namespace GuGuMod.UI.Panels
                 Debug.dumpNPC();
             };
 
+            //第11行
+            GameObject buttonRow11 = UIFactory.CreateUIObject("buttonRow11", this.ContentRoot);
+            UIFactory.SetLayoutElement(buttonRow11, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow11, false, false, true, true, 5, 2, 2, 2, 2);
+
+            ButtonRef archiveKey = UIFactory.CreateButton(buttonRow11, "dumpArchiveKey", "存档Key解密");
+            UIFactory.SetLayoutElement(archiveKey.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            archiveKey.OnClick += () =>
+            {
+                Debug.dumpArchiveKey();
+            };
         }
     }
 }

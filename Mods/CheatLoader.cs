@@ -19,6 +19,10 @@ namespace GuGuMod.Mods
 {
     class CheatLoader
     {
+        // 是否已经初始化
+        public static bool Inited = false;
+
+
         /**
          *  初始化所有的作弊模块
          */

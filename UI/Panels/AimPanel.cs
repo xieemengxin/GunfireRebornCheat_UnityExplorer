@@ -13,6 +13,7 @@ namespace GuGuMod.UI.Panels
     {
         public AimPanel(UIBase owner) : base(owner)
         {
+
         }
 
         public override UIManager.Panels PanelType => UIManager.Panels.Aim;

@@ -17,7 +17,8 @@ namespace GuGuMod.UI
            Heros,
            GMPro,
            Aim,
-           Debug
+           Debug,
+           Verification
 
         }
 
