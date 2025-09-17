@@ -19,7 +19,7 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> Ling_executeNoDemand;
         public static ConfigElement<bool> Ling_hitFlawNoDemand;
         public static ConfigElement<bool> Ling_FlawUp;
-        public static ConfigElement<int> Ling_FlawSizeRate;
+        public static ConfigElement<float> Ling_FlawSizeRate;
         public static ConfigElement<int> Ling_FlawHitCount;
 
         //紫鸮

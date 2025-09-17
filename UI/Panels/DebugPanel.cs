@@ -298,6 +298,25 @@ namespace GuGuMod.UI.Panels
             {
                 Debug.dumpArchiveKey();
             };
+
+            //第12行
+            GameObject buttonRow12 = UIFactory.CreateUIObject("buttonRow12", this.ContentRoot);
+            UIFactory.SetLayoutElement(buttonRow12, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow12, false, false, true, true, 5, 2, 2, 2, 2);
+
+            ButtonRef dumpSeasonTask = UIFactory.CreateButton(buttonRow12, "dumpSeasonTask", "赛季信息(任务,奖励)");
+            UIFactory.SetLayoutElement(dumpSeasonTask.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpSeasonTask.OnClick += () =>
+            {
+                Debug.dumpSeasonTask();
+            };
+
+            ButtonRef dumpWeaponSkins = UIFactory.CreateButton(buttonRow12, "dumpWeaponSkins", "武器皮肤数据");
+            UIFactory.SetLayoutElement(dumpWeaponSkins.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpWeaponSkins.OnClick += () =>
+            {
+                Debug.dumpWeaponSkins();
+            };
         }
     }
 }

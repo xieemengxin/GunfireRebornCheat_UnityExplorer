@@ -68,39 +68,42 @@ namespace GuGuMod.Mods.Heros
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row2, false, false, true, true, 5, 2, 2, 2, 2);
 
 
-            //GameObject FlawUpObj = UIFactory.CreateToggle(row1, "FlawUpToggle", out Toggle FlawUpToggle, out Text FlawUpToggleText);
-            //UIFactory.SetLayoutElement(FlawUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
-            //FlawUpToggleText.text = "破绽放大";
-            //FlawUpToggle.isOn = HeroConfig.Ling_FlawUp.Value;
-            //FlawUpToggle.onValueChanged.AddListener((bool val) => {
-            //    HeroConfig.Ling_FlawUp.Value = val;
-            //});
-            //HeroConfig.Ling_FlawUp.OnValueChanged += (bool val) => FlawUpToggle.isOn = val;
+            GameObject FlawUpObj = UIFactory.CreateToggle(row1, "FlawUpToggle", out Toggle FlawUpToggle, out Text FlawUpToggleText);
+            UIFactory.SetLayoutElement(FlawUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
+            FlawUpToggleText.text = "破绽放大";
+            FlawUpToggle.isOn = HeroConfig.Ling_FlawUp.Value;
+            FlawUpToggle.onValueChanged.AddListener((bool val) =>
+            {
+                HeroConfig.Ling_FlawUp.Value = val;
+            });
+            HeroConfig.Ling_FlawUp.OnValueChanged += (bool val) => FlawUpToggle.isOn = val;
 
 
-            //Text FlawSizeRateTitle = UIFactory.CreateLabel(row2, "FlawSizeRateTitle", "破绽大小倍率: " + HeroConfig.Ling_FlawSizeRate.Value.ToString("0"));
-            //GameObject FlawSizeRateSliderObj = UIFactory.CreateSlider(row2, "FlawSizeRateSlider", out Slider FlawSizeRateSlider);
-            //UIFactory.SetLayoutElement(FlawSizeRateTitle.gameObject, minHeight: 25, minWidth: 85);
-            //UIFactory.SetLayoutElement(FlawSizeRateSliderObj, minHeight: 25, minWidth: 180);
-            //FlawSizeRateSlider.value = HeroConfig.Ling_FlawSizeRate.Value;
-            //FlawSizeRateSlider.minValue = 1;
-            //FlawSizeRateSlider.maxValue = 500;
-            //FlawSizeRateSlider.onValueChanged.AddListener((float val) => {
-            //    HeroConfig.Ling_FlawSizeRate.Value = (int)val;
-            //    FlawSizeRateTitle.text = "破绽大小倍率: " + val.ToString("0");
-            //});
+            Text FlawSizeRateTitle = UIFactory.CreateLabel(row2, "FlawSizeRateTitle", "破绽大小倍率: " + HeroConfig.Ling_FlawSizeRate.Value.ToString("0"));
+            GameObject FlawSizeRateSliderObj = UIFactory.CreateSlider(row2, "FlawSizeRateSlider", out Slider FlawSizeRateSlider);
+            UIFactory.SetLayoutElement(FlawSizeRateTitle.gameObject, minHeight: 25, minWidth: 85);
+            UIFactory.SetLayoutElement(FlawSizeRateSliderObj, minHeight: 25, minWidth: 180);
+            FlawSizeRateSlider.value = HeroConfig.Ling_FlawSizeRate.Value;
+            FlawSizeRateSlider.minValue = 1;
+            FlawSizeRateSlider.maxValue = 5;
+            FlawSizeRateSlider.onValueChanged.AddListener((float val) =>
+            {
+                HeroConfig.Ling_FlawSizeRate.Value = (int)val;
+                FlawSizeRateTitle.text = "破绽大小倍率: " + val.ToString("0");
+            });
 
-            //Text FlawHitCountTitle = UIFactory.CreateLabel(row2, "FlawHitCountTitle", "破绽打击次数(条件): " + HeroConfig.Ling_FlawHitCount.Value.ToString("0"));
-            //GameObject FlawHitCountSliderObj = UIFactory.CreateSlider(row2, "FlawHitCountSlider", out Slider FlawHitCountSlider);
-            //UIFactory.SetLayoutElement(FlawHitCountTitle.gameObject, minHeight: 25, minWidth: 85);
-            //UIFactory.SetLayoutElement(FlawHitCountSliderObj, minHeight: 25, minWidth: 180);
-            //FlawHitCountSlider.value = HeroConfig.Ling_FlawHitCount.Value;
-            //FlawHitCountSlider.minValue = 1;
-            //FlawHitCountSlider.maxValue = 500;
-            //FlawHitCountSlider.onValueChanged.AddListener((float val) => {
-            //    HeroConfig.Ling_FlawHitCount.Value = (int)val;
-            //    FlawHitCountTitle.text = "破绽打击次数(条件): " + val.ToString("0");
-            //});
+            Text FlawHitCountTitle = UIFactory.CreateLabel(row2, "FlawHitCountTitle", "破绽打击次数(条件): " + HeroConfig.Ling_FlawHitCount.Value.ToString("0"));
+            GameObject FlawHitCountSliderObj = UIFactory.CreateSlider(row2, "FlawHitCountSlider", out Slider FlawHitCountSlider);
+            UIFactory.SetLayoutElement(FlawHitCountTitle.gameObject, minHeight: 25, minWidth: 85);
+            UIFactory.SetLayoutElement(FlawHitCountSliderObj, minHeight: 25, minWidth: 180);
+            FlawHitCountSlider.value = HeroConfig.Ling_FlawHitCount.Value;
+            FlawHitCountSlider.minValue = 1;
+            FlawHitCountSlider.maxValue = 500;
+            FlawHitCountSlider.onValueChanged.AddListener((float val) =>
+            {
+                HeroConfig.Ling_FlawHitCount.Value = (int)val;
+                FlawHitCountTitle.text = "破绽打击次数(条件): " + val.ToString("0");
+            });
 
 
         }
@@ -126,9 +129,40 @@ namespace GuGuMod.Mods.Heros
         }
 
 
+        [HarmonyPatch(typeof(FlawManager), "Update")]
+        public class flawsize
+        {
 
-        
+            public static void Postfix(FlawManager __instance)
+            {
+                if (HeroConfig.Ling_FlawUp.Value)
+                {
 
+                    Vector3 enlargeScale = new Vector3(HeroConfig.Ling_FlawSizeRate.Value, HeroConfig.Ling_FlawSizeRate.Value, HeroConfig.Ling_FlawSizeRate.Value);
+
+                    foreach (var monsterKvp in __instance.flawDict)
+                    {
+                        Vector3 weaktrans = NewPlayerManager.GetPlayer(monsterKvp.Key).BodyPartCom.GetWeakTrans(true).position;
+                        var monsterFlaws = monsterKvp.Value;
+                        if (monsterFlaws == null) continue;
+
+                        foreach (var flawKvp in monsterFlaws)
+                        {
+                            var flaw = flawKvp.Value;
+                            if (flaw?.effectObj != null)
+                            {
+                                flaw.effectObj.localScale = enlargeScale;
+                                flaw.effectObj.position = weaktrans;
+
+
+                            }
+                        }
+                    }
+
+                }
+          
+            }
+        }
 
     }
 }

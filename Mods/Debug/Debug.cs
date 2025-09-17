@@ -671,5 +671,117 @@ namespace GuGuMod.Mods.Debug
             }
 
         }
+
+
+
+        internal static void dumpSeasonTask()
+        {
+            string filePath = Path.Combine(dumpPath, "SeasonData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.m_newSeasonData, Formatting.Indented));
+                writer.Flush();
+            }
+
+            // 赛季1
+            filePath = Path.Combine(dumpPath, "Season1_Task.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonTaskData1, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "Season1_Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonRewardData1, Formatting.Indented));
+                writer.Flush();
+            }
+
+            // 赛季2
+            filePath = Path.Combine(dumpPath, "Season2_Task.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonTaskData2, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "Season2_Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonRewardData2, Formatting.Indented));
+                writer.Flush();
+            }
+
+
+            // 赛季3
+            filePath = Path.Combine(dumpPath, "Season3_Task.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonTaskData3, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "Season3_Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonRewardData3, Formatting.Indented));
+                writer.Flush();
+            }
+
+            // 赛季4
+            filePath = Path.Combine(dumpPath, "Season4_Task.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonTaskData4, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "Season4_Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonRewardData4, Formatting.Indented));
+                writer.Flush();
+            }
+
+            // 赛季5
+            filePath = Path.Combine(dumpPath, "Season5_Task.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonTaskData5, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "Season5_Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonRewardData5, Formatting.Indented));
+                writer.Flush();
+            }
+
+            // 赛季6
+            filePath = Path.Combine(dumpPath, "Season6_Task.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonTaskData6, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "Season6_Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewSeasonData.instance.SeasonRewardData6, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
+
+
+        internal static void dumpWeaponSkins()
+        {
+            string filePath = Path.Combine(dumpPath, "WeaponSkin.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.WeaponSkinData.instance.m_WeaponSkinDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
+
+
     }
 }

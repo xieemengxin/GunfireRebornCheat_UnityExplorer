@@ -38,6 +38,7 @@ namespace GuGuMod.Mods.Aim
             public Vector3 position;
             public Vector3 foot;
             public Vector3 forward;
+            public Vector3 weakPosition;
         }
 
         // 全局最佳目标缓存
@@ -62,6 +63,8 @@ namespace GuGuMod.Mods.Aim
         /// </summary>
         private void FindBestAimTarget()
         {
+            
+
             if (!AimConfig.slientAim.Value)
             {
                 bestTarget.targetObject = null; // 功能关闭时清除目标
@@ -147,10 +150,13 @@ namespace GuGuMod.Mods.Aim
                         Vector3 forward = bestTarget.targetObject.BodyPartCom.gameTrans.forward;
                         Vector3 vector2 = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
                         Vector3 point = new Vector3(position2.x + 3f * forward.x, position2.y + vector2.y / 4f, position2.z + 3f * forward.z);
+                        bestTarget.weakPosition = position2;
                         bestTarget.point = point;
                         bestTarget.position = new Vector3(position2.x, position2.y + vector2.y / 4f, position2.z);
                         bestTarget.foot = bestTarget.targetObject.BodyPartCom.gameTrans.position;
                         bestTarget.forward = forward;
+
+                       
                     }
                 }
                 catch (Exception)
@@ -159,6 +165,7 @@ namespace GuGuMod.Mods.Aim
                     continue;
                 }
             }
+
         }
 
         /// <summary>
