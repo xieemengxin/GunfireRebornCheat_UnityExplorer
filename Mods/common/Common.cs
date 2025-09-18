@@ -415,7 +415,7 @@ namespace GuGuMod.Mods.common
                         if (heroObj?.GloveTimerCom != null)
                         {
                             heroObj.GloveTimerCom.maxIntensifyTime = float.MaxValue;
-                            heroObj.GloveTimerCom.SetIntensifyTime(999f);
+                            heroObj.GloveTimerCom.SetIntensifyTime(float.MaxValue);
 
                         }
                     }
