@@ -13,6 +13,7 @@ using SkillBolt;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using static ak.wwise.core;
@@ -398,19 +399,46 @@ namespace GuGuMod.Mods.common
                 return true;
             }
         }
-
-        [HarmonyPatch(typeof(OCGloveTimer.SubGloveTimer), "EnableTimer")]
-        public class GloveTime1
+        /*-------------------------------👇 毒手套修改 👇-----------------------------------*/
+        //// 手套自动右键
+        
+        [HarmonyPatch(typeof(OCGloveTimer), "CheckReadyToBuff")]
+        public class AutoTriggerEnhancement
         {
-
-            public static void Postfix()
+            public static void Postfix(bool __result)
             {
-                if (NewPlayerManager.MonsterLst.Count > 0)
-                {
-                    Input.GetKey(KeyCode.Mouse0);
-                }
+                
+                    try
+                    {
+                        // 直接设置增强时间
+                        var heroObj = HeroCtrlMgr.HeroObj;
+                        if (heroObj?.GloveTimerCom != null)
+                        {
+                            heroObj.GloveTimerCom.maxIntensifyTime = float.MaxValue;
+                            heroObj.GloveTimerCom.SetIntensifyTime(999f);
+
+                        }
+                    }
+                    catch { }
+                
             }
         }
+
+        [HarmonyPatch(typeof(TraceIntensifyLineCartoon), "EnableCtrl")]
+        public class GloveRedius
+        {
+            public static bool Prefix(CSkillBase skill, Vector3 start, Vector3 end, int pierce, float distance, GO_ENUM.OBJ_TYPE targettype = GO_ENUM.OBJ_TYPE.OBJ_ALL, UnityEngine.Object effect = null, float radius = 0.2f, bool lockTeamer = false, bool canStopLaserMusic = false, bool needCheckBuff = false)
+            {
+
+                if (AttributeConfig.radiusUp.Value) {
+                    radius = AttributeConfig.radius.Value;
+                }
+                return true;
+            }
+        }
+
+        /*-------------------------------👆 毒手套修改 👆-----------------------------------*/
+
 
         [HarmonyPatch(typeof(CArgBase), "GetWeaponAttackDis")]
         public class AttDisHack
