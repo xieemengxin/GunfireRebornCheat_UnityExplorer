@@ -4,6 +4,7 @@ using BulletChange;
 using GuGuMod.Mods.Aim;
 using GuGuMod.Mods.configs;
 using HarmonyLib;
+using HeroAttState;
 using HeroCameraName;
 using Il2CppSystem.Diagnostics;
 using Item;
@@ -233,18 +234,18 @@ namespace GuGuMod.Mods.common
                 return true;
             }
         }
-        [HarmonyPatch(typeof(WeaponPerformanceObj), "CanFlowingLightPFAttackOnce")]
-        class CanFlowingLightPFAttackOnceHook
-        {
-            public static bool Prefix(ref bool __result)
-            {
-                if (AttributeConfig.infiniteAmmo.Value) {
-                    __result = true;
-                    return false;
-                }
-                return true;
-            }
-        }
+        //[HarmonyPatch(typeof(WeaponPerformanceObj), "CanFlowingLightPFAttackOnce")]
+        //class CanFlowingLightPFAttackOnceHook
+        //{
+        //    public static bool Prefix(ref bool __result)
+        //    {
+        //        if (AttributeConfig.infiniteAmmo.Value) {
+        //            __result = true;
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
         [HarmonyPatch(typeof(WeaponPerformanceObj), "CanAttackOnce")]
         class CanAttackOnceHook
         {
@@ -436,6 +437,19 @@ namespace GuGuMod.Mods.common
                 return true;
             }
         }
+
+        // 龙息QTE，失败自动成功
+        [HarmonyPatch(typeof(QTESaveObject), "SetQTEFail")]
+        public class QTESaveObjectSuccess
+        {
+            public static bool Prefix(ref QTESaveObject __instance)
+            {
+                __instance.SetQTESuccess();
+                return false;
+            }
+        }   
+
+
 
         /*-------------------------------👆 毒手套修改 👆-----------------------------------*/
 

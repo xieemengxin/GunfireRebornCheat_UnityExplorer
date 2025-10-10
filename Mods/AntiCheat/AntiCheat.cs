@@ -1,4 +1,5 @@
-﻿using Game;
+﻿using DataHelper;
+using Game;
 using GameWorkDllNS;
 using HarmonyLib;
 using System;
@@ -14,35 +15,57 @@ namespace GuGuMod.Mods.AntiCheat
 
 
 
-        //[HarmonyPatch(typeof(SecurityManager), "InitNew")]
-        //class SecurityInitEscape
-        //{
-        //    static void Postfix()
-        //    {
-        //        BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
-               
-        //    }
-        //}
+        [HarmonyPatch(typeof(SecurityManager), "InitNew")]
+        class SecurityInitEscape
+        {
+            static void Postfix()
+            {
+                BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
 
-        //[HarmonyPatch(typeof(SecurityManager), "IsImmortal")]
-        //class IsImmortalEscape
-        //{
-        //    static bool Prefix(ref bool __result)
-        //    {
-        //        BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
-        //        __result = false;
-        //        return false;
-        //    }
-        //}
-        
-        
+            }
+        }
 
-        [HarmonyPatch(typeof(GameWorkNew), "Init")]
+        [HarmonyPatch(typeof(ScanruleData), "GetAllScanrule")]
+        class ScanruleDataEscape
+        {
+            static void Postfix(ref Il2CppSystem.Collections.Generic.List<scanruleclass> __result)
+            {
+                if (__result != null) {
+                    __result.Clear();
+                }
+                BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
+            }
+        }
+
+        [HarmonyPatch(typeof(s2cnetwar), "C2GSImmortalFunc")]
+        class C2GSImmortalFuncEscape
+        {
+            static bool Prefix(int iImmortal)
+            {
+                BepInPluginLoader.Log.LogWarning($"-----C2GSImmortalFunc 上报作弊，已截断------");
+                iImmortal = 0;
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(SecurityManager), "ClientRecord")]
+        class ClientRecordEscape
+        {
+            static bool Prefix( string log)
+            {
+                BepInPluginLoader.Log.LogWarning($"-----ClientRecord 记录作弊，{log} 已截断------");
+                return false;
+            }
+        }
+
+
+
+        [HarmonyPatch(typeof(GameWorkNew), "SetCheckCallback")]
         class GameWorkNewEscape
         {
-            static bool Prefix(ref bool __result)
+            static bool Prefix(Action<int, string> _EPAction, Action<string, int, int> _SCAction)
             {
-                __result = true;
+
                 return false;
             }
         }
