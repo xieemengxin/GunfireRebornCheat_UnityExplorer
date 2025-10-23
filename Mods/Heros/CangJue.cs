@@ -110,7 +110,7 @@ namespace GuGuMod.Mods.Heros
 
     // 无视距离吸附
     [HarmonyPatch(typeof(CArgBase), "CrtArgDestPosDirPlane")]
-    public class CangjueRuntimes
+    public class CangjueAttackPos
     {
 
         public static bool Prefix(CSkillBase skill, Vector3 pos, Vector3 dir, float dis, int angle,ref Vector3 __result)
@@ -119,13 +119,50 @@ namespace GuGuMod.Mods.Heros
             if (HeroConfig.lionAdsorptionUp.Value && AimConfig.slientAim.Value && Aim.Aim.bestTarget.targetObject != null &&
                    Aim.Aim.IsValidTargetForAiming(Aim.Aim.bestTarget.targetObject))
             {
-                __result = __result = new Vector3
+                __result = new Vector3
                 {
                     x = Aim.Aim.bestTarget.position.x,
                     y = Aim.Aim.bestTarget.position.y + Aim.Aim.bestTarget.forward.y + 2f,
                     z = Aim.Aim.bestTarget.position.z
                 };
                 return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(CArgBase), "LionAttackSearchEnemy")]
+    public class CangjueSearch
+    {
+
+        public static bool Prefix(CSkillBase skill, float fRadius, float fAngle, Vector3 vCenterPos, int iNum, bool iCheckFly, bool iCheckLockStateFromSelf)
+        {
+
+            if (HeroConfig.lionAdsorptionUp.Value )
+            {
+                fRadius = 50f;
+                fAngle = 180;
+                iCheckFly = false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(WinkPosCartoon), "EnableCtrl")]
+    public class WinkPosDirect
+    {
+
+        public static bool Prefix(CSkillBase skill, Vector3 end, float totalTime, float speed, List<float> shapeargs, List<ServerDefine.FightType> ignoreTypeLst, GO_ENUM.ATT_SHAPE dashshape = GO_ENUM.ATT_SHAPE.ATT_SHAPE_LINE, float acceleration = 0f, float decrease = 0f, GO_ENUM.OBJ_TYPE targettype = GO_ENUM.OBJ_TYPE.OBJ_ALL, bool hitOver = true, bool bWaitOverTime = false, float upSpeed = 0f)
+        {
+
+            if (HeroConfig.lionAdsorptionUp.Value)
+            {
+                end = new Vector3
+                {
+                    x = Aim.Aim.bestTarget.position.x,
+                    y = Aim.Aim.bestTarget.position.y + Aim.Aim.bestTarget.forward.y + 2f,
+                    z = Aim.Aim.bestTarget.position.z
+                };
             }
             return true;
         }
