@@ -19,8 +19,11 @@ namespace GuGuMod.Mods.Aim
         public static bool PhysicsSphereCast_Prefix(Vector3 origin, Vector3 direction, float radius, float maxDistance, int layerMask)
         {
             // 用户自定义逻辑，默认返回true允许穿墙
-            if(AimConfig.bulletNoCollider.Value)
+            if (AimConfig.bulletNoCollider.Value) {
                 layerMask = LayerBackUp.bulletCrossWall;
+                radius = AttributeConfig.radius.Value;
+            }
+              
 
             return true;
         }
@@ -31,7 +34,10 @@ namespace GuGuMod.Mods.Aim
         {
             // 用户自定义逻辑，默认返回true允许穿墙
             if (AimConfig.bulletNoCollider.Value)
+            {
                 layerMask = LayerBackUp.bulletCrossWall;
+              
+            }
 
             return true;
         }
@@ -52,7 +58,10 @@ namespace GuGuMod.Mods.Aim
         {
             // 用户自定义逻辑，默认返回true允许穿墙
             if (AimConfig.bulletNoCollider.Value)
+            {
                 layerMask = LayerBackUp.bulletCrossWall;
+                radius =  AttributeConfig.radius.Value;
+            }
             return true;
         }
 
@@ -62,7 +71,10 @@ namespace GuGuMod.Mods.Aim
         {
             // 用户自定义逻辑，默认返回true允许穿墙
             if (AimConfig.bulletNoCollider.Value)
+            {
                 layerMask = LayerBackUp.bulletCrossWall;
+                radius =  AttributeConfig.radius.Value;
+            }
             return true;
         }
 
@@ -72,7 +84,10 @@ namespace GuGuMod.Mods.Aim
         {
             // 用户自定义逻辑，默认返回true允许穿墙
             if (AimConfig.bulletNoCollider.Value)
+            {
                 layerMask = LayerBackUp.bulletCrossWall;
+                radius =  AttributeConfig.radius.Value;
+            }
             return true;
         }
 
@@ -94,6 +109,7 @@ namespace GuGuMod.Mods.Aim
             if (AimConfig.bulletNoCollider.Value) {
                 layerMask0 = LayerBackUp.bulletCrossWall;
                 layerMask1 = LayerBackUp.bulletCrossWall;
+                radius =  AttributeConfig.radius.Value;
             }
 
             return true;
@@ -105,7 +121,10 @@ namespace GuGuMod.Mods.Aim
         {
             // 用户自定义逻辑，默认返回true允许穿墙
             if (AimConfig.bulletNoCollider.Value)
+            {
                 layerMask = LayerBackUp.bulletCrossWall;
+                radius =  AttributeConfig.radius.Value;
+            }
             return true;
         }
 
@@ -115,7 +134,10 @@ namespace GuGuMod.Mods.Aim
         {
             // 用户自定义逻辑，默认返回true允许穿墙
             if (AimConfig.bulletNoCollider.Value)
+            {
                 layerMask = LayerBackUp.bulletCrossWall;
+                
+            }
             return true;
         }
 

@@ -100,19 +100,19 @@ namespace GuGuMod.Mods.common
             }
         }
 
-        [HarmonyPatch(typeof(ReloadBulletCom), "CanReloadBullet")]
+        [HarmonyPatch(typeof(BulletReloadCompoent), "CanReload")]
         public class CanReloadBullet
         {
-            public static bool Prefix(out ReloadBulletType msg, ref bool __result)
+            public static bool Prefix(out ReloadBulletType msg, string reloadReason, ref bool __result)
             {
                 if (AttributeConfig.infiniteAmmo.Value)
                 {
-                    msg = ReloadBulletType.NoReloadSkill;
+                    msg = ReloadBulletType.NoConsume;
                     __result = false;
                 }
                 else
                 {
-                    msg = ReloadBulletType.FreeBullet;
+                    msg = ReloadBulletType.NoConsume;
                     __result = true;
                 }
 
@@ -120,7 +120,24 @@ namespace GuGuMod.Mods.common
             }
         }
 
-        [HarmonyPatch(typeof(NewItemCache), "GetItemProp")]
+
+        [HarmonyPatch(typeof(CArgBase), "GetSkillDamageRadius")]
+        public class GetSkillDamageRadiusHook
+        {
+            public static bool Prefix(CSkillBase skill, float customR, ref Vector3 __result)
+            {
+                if (AttributeConfig.radiusUp.Value)
+                {
+                    __result = new Vector3(AttributeConfig.radius.Value, AttributeConfig.radius.Value, AttributeConfig.radius.Value);
+                    return false;
+                }
+
+                return true;
+            }
+        }
+
+
+        [HarmonyPatch(typeof(ItemPropCache), "GetPropByItem")]
         public class GetItemProp
         {
             public static void Postfix(int itemid, ref NewItemProp __result)
@@ -194,7 +211,7 @@ namespace GuGuMod.Mods.common
             }
         }
 
-        [HarmonyPatch(typeof(CSkillBase), "sendCostBullet")]
+        [HarmonyPatch(typeof(CSkillBase), "ConsumeBullet")]
         class sendCostBulletHook
         {
             public static bool Prefix(bool specialHandleFor9214)
@@ -203,25 +220,31 @@ namespace GuGuMod.Mods.common
             }
         }
 
-        [HarmonyPatch(typeof(WeaponPerformanceObj), "ModifyBulletInPack")]
+        [HarmonyPatch(typeof(CWeaponPerformance), "ModifyBulletInPack")]
         class ModifyBulletInPackHook
         {
             public static bool Prefix(int changeCount, int beforeChangeCount, int maxamount, bool needShowMsg = true)
             {
-                return !AttributeConfig.infiniteAmmo.Value;
+                if (changeCount < 0)
+                    return !AttributeConfig.infiniteAmmo.Value;
+                else
+                    return true;
             }
         }
 
-        [HarmonyPatch(typeof(WeaponPerformanceObj), "ModifyBulletInMagzine")]
+        [HarmonyPatch(typeof(CWeaponPerformance), "ModifyBulletInMagzine")]
         class ModifyBulletInMagzineHook
         {
             public static bool Prefix(int changeCount, int PreMag = 0)
             {
-                return !AttributeConfig.infiniteAmmo.Value;
+                if (changeCount < 0)
+                    return !AttributeConfig.infiniteAmmo.Value;
+                else
+                    return true;
             }
         }
 
-        [HarmonyPatch(typeof(WeaponPerformanceObj), "DeputySkillCanAttackOnce")]
+        [HarmonyPatch(typeof(CWeaponPerformance), "DeputySkillCanAttackOnce")]
         class DeputySkillCanAttackOnceHook
         {
             public static bool Prefix(int performid, bool firstAtt,ref bool __result)
@@ -246,7 +269,7 @@ namespace GuGuMod.Mods.common
         //        return true;
         //    }
         //}
-        [HarmonyPatch(typeof(WeaponPerformanceObj), "CanAttackOnce")]
+        [HarmonyPatch(typeof(CWeaponPerformance), "CanAttackOnce")]
         class CanAttackOnceHook
         {
             public static bool Prefix(int performid, int performSid,ref bool __result)
@@ -287,6 +310,13 @@ namespace GuGuMod.Mods.common
                 if (attr == STR_ENUM.INFO_PROP_LIST.KeepTime && AttributeConfig.keepTimeUp.Value)
                 {
                     __result = AttributeConfig.keepTime.Value;
+                    return false;
+                }
+
+                // 这里是攻速
+                if (attr == STR_ENUM.INFO_PROP_LIST.ExplodeDelay && HeroConfig.lionUp.Value)
+                {
+                    __result = (int) ((HeroConfig.cangJueAttSpeed.Value - 1) * 100);
                     return false;
                 }
 
@@ -353,26 +383,26 @@ namespace GuGuMod.Mods.common
         /**
          这个只有摧妖右键有效
          */
-        [HarmonyPatch(typeof(CArgBase), "GetScatterRadius")]
-        public class TuiYaoScatterHack
-        {
-            public static bool Prefix(CSkillBase skill, ref float __result)
-            {
-                if (AttributeConfig.radiusUp.Value )
-                {
-                    __result = AttributeConfig.radius.Value;
-                    return false;
-                }
-                return true;
-            }
-        }
+        //[HarmonyPatch(typeof(CArgBase), "GetScaleByOriginSize")]
+        //public class TuiYaoScatterHack
+        //{
+        //    public static bool Prefix(float originR, float targetR, ref Vector3 __result)
+        //    {
+        //        if (AttributeConfig.radiusUp.Value )
+        //        {
+        //            __result = new Vector3();
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
         /**
          这个用来修复显示的效果，不至于全屏爆炸特效
          */
-        [HarmonyPatch(typeof(CArgBase), "GetSkillScaleByRadius")]
+        [HarmonyPatch(typeof(CArgBase), "GetScaleByOriginSize")]
         public class ViewScatterFixHack
         {
-            public static bool Prefix(CSkillBase skill, ref Vector3 __result)
+            public static bool Prefix(float originR, float targetR, ref Vector3 __result)
             {
                 if (AttributeConfig.radiusUp.Value)
                 {
@@ -386,15 +416,15 @@ namespace GuGuMod.Mods.common
         /**
          踏空跳
          */
-        [HarmonyPatch(typeof(HeroMoveManager), "OnStartJump")]
+        [HarmonyPatch(typeof(CharacterMotionManager), "OnStartJump")]
         public class AirJumpHack
         {
-            public static bool Prefix(bool pass, float speed)
+            public static bool Prefix(bool pass, float speed, string reason)
             {
                 if (AttributeConfig.airJump.Value)
                 {
-                    HeroMoveManager.Jump(true, true);
-                    HeroMoveManager.HMMJS.OnJump(true);
+                    CharacterMotionManager.Jump(true, true);
+                    CharacterMotionManager.HMMJS.OnJump(true);
                     return false;
                 }
                 return true;
@@ -454,7 +484,7 @@ namespace GuGuMod.Mods.common
         /*-------------------------------👆 毒手套修改 👆-----------------------------------*/
 
 
-        [HarmonyPatch(typeof(CArgBase), "GetWeaponAttackDis")]
+        [HarmonyPatch(typeof(CArgBase), "GetWeaponAttDis")]
         public class AttDisHack
         {
             public static void Postfix(CSkillBase skill, ref float __result)
@@ -473,5 +503,15 @@ namespace GuGuMod.Mods.common
             }
         }
 
+
+
+        [HarmonyPatch(typeof(CActionBase), "SkillForbid")]
+        public class SkillForbid
+        {
+            public static bool Prefix(CSkillBase skill, bool enable, int forbidRule)
+            {
+                return false;
+            }
+        }
     }
 }

@@ -190,7 +190,7 @@ namespace GuGuMod.Mods.common
                         Vector3 vector = CameraManager.MainCameraCom.WorldToScreenPoint(keyValuePair.value.centerPointTrans.transform.position);
                         if (vector.z > 0f)
                         {
-                            float num = Vector3.Distance(HeroMoveManager.HeroObj.centerPointTrans.position, keyValuePair.value.centerPointTrans.position);
+                            float num = Vector3.Distance(HeroCtrlMgr.HeroObj.centerPointTrans.position, keyValuePair.value.centerPointTrans.position);
                             guistyle.fontSize = 40 - (int)Mathf.Clamp(num - 10f, 10f, 30f);
                             guistyle.normal.textColor = new Color32(byte.MaxValue, 128, 64, (byte)((int)Mathf.Clamp(num + 150f, 150f, 240f)));
                             GUI.Label(new Rect(vector.x, (float)Screen.height - vector.y, 150f, 100f), this.FightTypeToString(keyValuePair.value) + "(" + num.ToString("0") + "m)", guistyle);

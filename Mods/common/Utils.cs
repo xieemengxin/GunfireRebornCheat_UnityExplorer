@@ -152,17 +152,17 @@ namespace GuGuMod.Mods.common
                 {
                     Vector3 b2 = new Vector3
                     {
-                        x = HeroCameraManager.HeroObj.gameTrans.position.x,
+                        x = HeroCtrlMgr.HeroObj.gameTrans.position.x,
                         y = gameTrans.position.y + 0.2f,
-                        z = HeroCameraManager.HeroObj.gameTrans.position.z
+                        z = HeroCtrlMgr.HeroObj.gameTrans.position.z
                     };
                     Vector3 forward = gameTrans.position - b2;
                     forward.y += 0f;
-                    HeroCameraManager.HeroObj.gameTrans.rotation = Quaternion.LookRotation(forward);
+                    HeroCtrlMgr.HeroObj.gameTrans.rotation = Quaternion.LookRotation(forward);
                     forward = gameTrans.position - position;
                     forward.y += 0f;
                     CameraManager.MainCamera.rotation = Quaternion.LookRotation(forward);
-                    HeroMoveManager.HeroTran.position = new Vector3(newPlayerObject2.gameTrans.position.x, newPlayerObject2.gameTrans.position.y, newPlayerObject2.gameTrans.position.z);
+                    HeroCameraManager.HeroTran.position = new Vector3(newPlayerObject2.gameTrans.position.x, newPlayerObject2.gameTrans.position.y, newPlayerObject2.gameTrans.position.z);
                 }
             }
             //全图收集

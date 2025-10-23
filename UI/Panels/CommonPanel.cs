@@ -112,7 +112,7 @@ namespace GuGuMod.UI.Panels
                 radiusToggle.isOn = val;
              };
             //范围标题
-            Text radiusLabel = UIFactory.CreateLabel(row3, "radiusLabel", "扩散范围(米)");
+             Text radiusLabel = UIFactory.CreateLabel(row3, "radiusLabel", "扩散范围(米)");
              UIFactory.SetLayoutElement(radiusLabel.gameObject, minHeight: 25, minWidth: 120, flexibleWidth: 650);
              //范围输入框
              InputFieldRef radiusInput = UIFactory.CreateInputField(row3, "radiusInput", "扩散范围(米)");

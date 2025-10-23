@@ -41,6 +41,13 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<int> monkeySpreadNum;
         public static ConfigElement<int> monkeyRepeatNum;
 
+        // 仓绝
+        public static ConfigElement<bool> lionUp;
+        public static ConfigElement<bool> lionViewUp; 
+        public static ConfigElement<bool> lionAdsorptionUp;
+        public static ConfigElement<bool> lionHitUp;
+        public static ConfigElement<float> cangJueAttSpeed;
+
 
         public static void CreateConfigElements()
         {
@@ -67,6 +74,12 @@ namespace GuGuMod.Mods.configs
             monkeySpreadNum = new("猴子E目标数", "猴子E目标数", 4);
             monkeyRepeatNum = new("E重复次数", "E重复次数", 1);
 
-        }
+
+            lionUp = new("狮子增强", "狮子增强", true);
+            cangJueAttSpeed = new("狮子攻速倍数", "狮子攻速倍数", 2f);
+            lionViewUp = new("狮子操控优化", "狮子操控优化", true); 
+            lionAdsorptionUp = new("狮子吸附增强", "狮子吸附增强", true); 
+            lionHitUp = new("狮子命中优化", "狮子命中优化", true); 
+    }
     }
 }

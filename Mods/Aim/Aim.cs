@@ -352,8 +352,30 @@ namespace GuGuMod.Mods.Aim
                 return true;
             }
         }
+        // IDA 无调用
+        //[HarmonyPatch(typeof(CArgBase), "CrtArgCustomPos")]
+        //public class SightAccPosHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+        //    {
+        //        //BepInPluginLoader.Log.LogWarning(GetTargetInfo());
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            // 实时计算瞄准位置
 
-        [HarmonyPatch(typeof(CArgBase), "CrtArgSightAccPos")]
+        //            //__result = GetBestAimPosition();
+        //            __result = bestTarget.position;
+        //           return false;
+                    
+        //        }
+        //        return true;
+        //    }
+        //}
+
+
+        // 这个实际替代了线性瞄准的方法
+        [HarmonyPatch(typeof(CArgBase), "GetAimTargetPosition")]
         public class SightAccPosHook
         {
             public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
@@ -366,30 +388,72 @@ namespace GuGuMod.Mods.Aim
 
                     //__result = GetBestAimPosition();
                     __result = bestTarget.position;
-                   return false;
-                    
+                    return false;
+
                 }
                 return true;
             }
         }
-
-        [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePosByDis")]
-        public class SightCentrePosByDisHook
+        // 这里投掷物的落点计算
+        [HarmonyPatch(typeof(CArgBase), "GetSceneCenterPosition")]
+        public class GetSceneCenterPositionHook
         {
-            public static bool Prefix(CSkillBase skill, float inner, float outside, float dis, ref Vector3 __result)
+            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
             {
+                //BepInPluginLoader.Log.LogWarning(GetTargetInfo());
                 if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
                     IsValidTargetForAiming(bestTarget.targetObject))
                 {
+                    // 实时计算瞄准位置
+
                     //__result = GetBestAimPosition();
                     __result = bestTarget.position;
                     return false;
+
                 }
                 return true;
             }
         }
 
-        [HarmonyPatch(typeof(CArgBase), "GetBulletCurPos")]
+
+        // IDA 无调用
+        //[HarmonyPatch(typeof(CArgBase), "CrtArgSkillEndPos")]
+        //public class CrtArgSkillEndPosHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, ref Vector3 __result)
+        //    {
+        //        //BepInPluginLoader.Log.LogWarning(GetTargetInfo());
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            // 实时计算瞄准位置
+
+        //            //__result = GetBestAimPosition();
+        //            __result = bestTarget.position;
+        //            return false;
+
+        //        }
+        //        return true;
+        //    }
+        //}
+
+        //[HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePosByDis")]
+        //public class SightCentrePosByDisHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, float inner, float outside, float dis, ref Vector3 __result)
+        //    {
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            //__result = GetBestAimPosition();
+        //            __result = bestTarget.position;
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
+
+        [HarmonyPatch(typeof(CArgBase), "GetCurrentBulletPosition")]
         public class BulletCurPosHook
         {
             public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
@@ -406,31 +470,31 @@ namespace GuGuMod.Mods.Aim
             }
         }
 
-        [HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePos")]
-        public class SightCentrePosHook
-        {
-            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
-            {
-                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
-                    IsValidTargetForAiming(bestTarget.targetObject))
-                {
-                    if (skill.SkillID == 1410)
-                    {
-                        // 实时获取怪物中心位置
-                        __result = new Vector3(bestTarget.foot.x, bestTarget.foot.y, bestTarget.foot.z);
-                    }
-                    else
-                    {
-                        Vector3 position = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).position;
-                        Vector3 localScale = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
-                        __result = new Vector3(position.x, position.y + localScale.y / 4f, position.z);
+        //[HarmonyPatch(typeof(CArgBase), "CrtArgSightCentrePos")]
+        //public class SightCentrePosHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+        //    {
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            if (skill.SkillID == 1410)
+        //            {
+        //                // 实时获取怪物中心位置
+        //                __result = new Vector3(bestTarget.foot.x, bestTarget.foot.y, bestTarget.foot.z);
+        //            }
+        //            else
+        //            {
+        //                Vector3 position = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).position;
+        //                Vector3 localScale = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
+        //                __result = new Vector3(position.x, position.y + localScale.y / 4f, position.z);
 
-                    }
-                    return false;
-                }
-                return true;
-            }
-        }
+        //            }
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
 
         // 火麟右键 + 刺猬右键
         [HarmonyPatch(typeof(CArgBase), "CrtArgSightFakerAnglePos")]
@@ -449,57 +513,57 @@ namespace GuGuMod.Mods.Aim
             }
         }
 
-        [HarmonyPatch(typeof(CArgBase), "CrtArgCameraCenterPos")]
-        public class CameraCenterPosHook
-        {
-            public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
-            {
-                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
-                    IsValidTargetForAiming(bestTarget.targetObject))
-                {
-                    // 实时计算瞄准位置
-                    //Vector3 aimPos = GetBestAimPosition();
+        //[HarmonyPatch(typeof(CArgBase), "GetCameraCenterPosition")]
+        //public class CameraCenterPosHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+        //    {
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            // 实时计算瞄准位置
+        //            //Vector3 aimPos = GetBestAimPosition();
 
-                    //Vector3 localScale = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
-                    //    Vector3 forward = bestTarget.targetObject.gameTrans.forward;
-                    //    __result = new Vector3(aimPos.x + 3f * forward.x, aimPos.y + localScale.y / 4f, aimPos.z + 3f * forward.z);
-                    //    return false;
-                    __result = bestTarget.point;
-                    return false;
-                }
-                return true;
-            }
-        }
+        //            //Vector3 localScale = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
+        //            //    Vector3 forward = bestTarget.targetObject.gameTrans.forward;
+        //            //    __result = new Vector3(aimPos.x + 3f * forward.x, aimPos.y + localScale.y / 4f, aimPos.z + 3f * forward.z);
+        //            //    return false;
+        //            __result = bestTarget.point;
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
 
-        [HarmonyPatch(typeof(CArgBase), "GetCartoonStart")]
-        public class CartoonStartHook
-        {
-            public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
-            {
-                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
-                    IsValidTargetForAiming(bestTarget.targetObject))
-                {
-                    __result = bestTarget.position;
-                    return false;
-                }
-                return true;
-            }
-        }
+        //[HarmonyPatch(typeof(CArgBase), "GetCartoonStart")]
+        //public class CartoonStartHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
+        //    {
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            __result = bestTarget.position;
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
 
-        [HarmonyPatch(typeof(CArgBase), "GetCartoonEnd")]
-        public class CartoonEndHook
-        {
-            public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
-            {
-                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
-                    IsValidTargetForAiming(bestTarget.targetObject))
-                {
-                    __result = bestTarget.position;
-                    return false;
-                }
-                return true;
-            }
-        }
+        //[HarmonyPatch(typeof(CArgBase), "GetCartoonEnd")]
+        //public class CartoonEndHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, int sid, ref Vector3 __result)
+        //    {
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            __result = bestTarget.position;
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
 
         [HarmonyPatch(typeof(CServerArg), "GetCurBulletFinalPos")]
         public class BulletFinalPosHook
@@ -516,10 +580,25 @@ namespace GuGuMod.Mods.Aim
             }
         }
 
-        [HarmonyPatch(typeof(TraceLineCartoon), "GetEndPos")]
+        [HarmonyPatch(typeof(TraceLineCartoon), "GetEndPosition")]
         public class LineTracer
         {
             public static void Postfix(ref Vector3 __result, ref TraceLineCartoon __instance)
+            {
+                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    __result = bestTarget.position;
+
+                }
+
+            }
+        }
+
+        [HarmonyPatch(typeof(TraceLineCartoon), "GetSpecialEndpos")]
+        public class LineTracerSpecial
+        {
+            public static void Postfix(CSkillBase skill,ref Vector3 __result, ref TraceLineCartoon __instance)
             {
                 if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
                     IsValidTargetForAiming(bestTarget.targetObject))
@@ -539,7 +618,7 @@ namespace GuGuMod.Mods.Aim
                    IsValidTargetForAiming(bestTarget.targetObject)) { 
                     Il2CppSystem.Collections.Generic.List<int> list = new Il2CppSystem.Collections.Generic.List<int>();
                     list.Add(bestTarget.targetObject.ObjectID);
-                    WarGetTargetManager.m_instance.m_RangeMonsterList = list;
+                    WarSelectTargetManager.m_instance.m_RangeMonsterList = list;
                 }
             }
         }
@@ -560,27 +639,27 @@ namespace GuGuMod.Mods.Aim
             }
         }
 
-        [HarmonyPatch(typeof(CUnityUtility), "GetRayByScreenCenterPos")]
-        public class ScreenCenterRayHook
-        {
-            public static bool Prefix(Camera camera, ref Ray __result)
-            {
-                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
-                    IsValidTargetForAiming(bestTarget.targetObject))
-                {
-                    // 实时计算瞄准位置
-                    Vector3 position = CameraManager.MainCamera.position;
-                    __result = new Ray(position, bestTarget.position - position);
-                    return false;
+        //[HarmonyPatch(typeof(CUnityUtility), "GetRayByScreenCenterPos")]
+        //public class ScreenCenterRayHook
+        //{
+        //    public static bool Prefix(Camera camera, ref Ray __result)
+        //    {
+        //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
+        //            IsValidTargetForAiming(bestTarget.targetObject))
+        //        {
+        //            // 实时计算瞄准位置
+        //            Vector3 position = CameraManager.MainCamera.position;
+        //            __result = new Ray(position, bestTarget.position - position);
+        //            return false;
 
-                }
-                return true;
-            }
-        }
+        //        }
+        //        return true;
+        //    }
+        //}
 
        // 路飞，子弹堵脸
-       [HarmonyPatch(typeof(CArgBase), "CrtArgMuzzlePos")]
-        public class MuzzlePosHook
+        [HarmonyPatch(typeof(CArgBase), "GetMuzzlePosition")]
+        public class GetMuzzlePositionHook
         {
             public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
             {
@@ -588,23 +667,23 @@ namespace GuGuMod.Mods.Aim
                     IsValidTargetForAiming(bestTarget.targetObject))
                 {
                     // 实时计算瞄准位置
-                    Vector3 aimPos =  GetBestAimPosition();
-                 
-                    if (HeroCameraManager.HeroObj.BulletPreFormCom.playerProp.CurWeapon.Contains(1509))
-                        {
+                    Vector3 aimPos = GetBestAimPosition();
+
+                    if (HeroCtrlMgr.HeroObj.playerProp.CurWeapon.Contains(1509))
+                    {
                         __result = new Vector3
                         {
                             x = bestTarget.position.x,
                             y = bestTarget.position.y + bestTarget.forward.y + 2f,
-                            z = bestTarget.position.z   
+                            z = bestTarget.position.z
                         };
                     }
-                        else
-                        {
+                    else
+                    {
                         __result = bestTarget.point;
                     }
-                        return false;
-                    
+
+                    return false;
                 }
                 return true;
             }

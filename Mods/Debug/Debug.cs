@@ -480,26 +480,7 @@ namespace GuGuMod.Mods.Debug
 
         }
 
-       
-
-        internal static void dumpDice()
-        {
-            string filePath = Path.Combine(dumpPath, "S6_DiceAbilityData.json");
-            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
-            {
-                writer.Write(JsonConvert.SerializeObject(DataHelper.S6DiceAbilityData.GetInstance().S6DiceDict, Formatting.Indented));
-                writer.Flush();
-            }
-
-            filePath = Path.Combine(dumpPath, "S5_DiceSpecialItemData.json");
-            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
-            {
-                writer.Write(JsonConvert.SerializeObject(DataHelper.S6DiceSpecialItemData.GetInstance().SpecialItemDict, Formatting.Indented));
-                writer.Flush();
-            }
-
-          
-        }
+  
 
 
 
@@ -782,6 +763,48 @@ namespace GuGuMod.Mods.Debug
 
         }
 
+
+        /**
+         * 骰子相关
+         * */
+        internal static void dumpDice()
+        {
+            string filePath = Path.Combine(dumpPath, "S6_DiceAbilityData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.S6DiceAbilityData.GetInstance().S6DiceDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "S6_DiceSpecialItemData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.S6DiceSpecialItemData.GetInstance().SpecialItemDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "S6_DicePresetTempData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.S6DicePresetTempData.GetInstance().dicePresetTempDict, Formatting.Indented));
+                writer.Flush();
+            }
+        }
+
+        /*
+         禁止检查
+         */
+        internal static void dumpForbid()
+        {
+            string filePath = Path.Combine(dumpPath, "ForbidData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.ForbidData.GetInstance().m_ForbidData, Formatting.Indented));
+                writer.Flush();
+            }
+
+            
+        }
 
     }
 }

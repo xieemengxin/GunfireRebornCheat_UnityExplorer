@@ -317,6 +317,14 @@ namespace GuGuMod.UI.Panels
             {
                 Debug.dumpWeaponSkins();
             };
+
+
+            ButtonRef dumpForbidData = UIFactory.CreateButton(buttonRow12, "dumpForbidData", "技能屏蔽规则");
+            UIFactory.SetLayoutElement(dumpForbidData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpForbidData.OnClick += () =>
+            {
+                Debug.dumpForbid();
+            };
         }
     }
 }

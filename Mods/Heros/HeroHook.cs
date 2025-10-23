@@ -209,16 +209,16 @@ namespace GuGuMod.Mods.Heros
                 return true;
             }
         } 
-        [HarmonyPatch(typeof(ForbidManager), "IsForbidBySkill")]
-        public class IsForbidBySkill
-        {
-            public static bool Prefix(int objID, int skillSID, int weaponID, ref bool __result)
-            {
-                __result = false;
+        //[HarmonyPatch(typeof(ForbidManager), "IsForbidBySkill")]
+        //public class IsForbidBySkill
+        //{
+        //    public static bool Prefix(int objID, int skillSID, int weaponID, ref bool __result)
+        //    {
+        //        __result = false;
 
-                return false;
-            }
-        }
+        //        return false;
+        //    }
+        //}
 
         [HarmonyPatch(typeof(CArgBase), "GetTalentLevel")]
         public class GetTalentLevel
