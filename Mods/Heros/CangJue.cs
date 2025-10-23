@@ -75,7 +75,7 @@ namespace GuGuMod.Mods.Heros
 
 
 
-            GameObject lionViewUpObj = UIFactory.CreateToggle(row1, "lionViewUpToggle", out Toggle lionViewUpToggle, out Text lionViewUpToggleText);
+            GameObject lionViewUpObj = UIFactory.CreateToggle(row2, "lionViewUpToggle", out Toggle lionViewUpToggle, out Text lionViewUpToggleText);
             UIFactory.SetLayoutElement(lionViewUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
             lionViewUpToggleText.text = "狮子操控优化";
             lionViewUpToggle.isOn = HeroConfig.lionViewUp.Value;
@@ -85,7 +85,7 @@ namespace GuGuMod.Mods.Heros
             HeroConfig.lionViewUp.OnValueChanged += (bool val) => lionViewUpToggle.isOn = val;
 
 
-            GameObject lionAdsorptionUpObj = UIFactory.CreateToggle(row1, "lionAdsorptionUpToggle", out Toggle lionAdsorptionUpToggle, out Text lionAdsorptionUpToggleText);
+            GameObject lionAdsorptionUpObj = UIFactory.CreateToggle(row2, "lionAdsorptionUpToggle", out Toggle lionAdsorptionUpToggle, out Text lionAdsorptionUpToggleText);
             UIFactory.SetLayoutElement(lionAdsorptionUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
             lionAdsorptionUpToggleText.text = "狮子吸附增强";
             lionAdsorptionUpToggle.isOn = HeroConfig.lionAdsorptionUp.Value;
@@ -96,7 +96,7 @@ namespace GuGuMod.Mods.Heros
 
 
 
-            GameObject lionHitUpObj = UIFactory.CreateToggle(row1, "lionHitUpToggle", out Toggle lionHitUpToggle, out Text lionHitUpToggleText);
+            GameObject lionHitUpObj = UIFactory.CreateToggle(row2, "lionHitUpToggle", out Toggle lionHitUpToggle, out Text lionHitUpToggleText);
             UIFactory.SetLayoutElement(lionHitUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
             lionHitUpToggleText.text = "狮子命中优化";
             lionHitUpToggle.isOn = HeroConfig.lionHitUp.Value;
