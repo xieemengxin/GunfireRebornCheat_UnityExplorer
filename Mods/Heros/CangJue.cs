@@ -116,9 +116,11 @@ namespace GuGuMod.Mods.Heros
 
         public static bool Prefix(CSkillBase skill, Vector3 pos, Vector3 dir, float dis, int angle,ref Vector3 __result)
         {
-            
+
+          //  BepInPluginLoader.Log.LogWarning($"CrtArgDestPosDirPlane  {skill.SkillID}");
+            // 冲刺不能吸附
             if (HeroConfig.lionAdsorptionUp.Value && AimConfig.slientAim.Value && Aim.Aim.bestTarget.targetObject != null &&
-                   Aim.Aim.IsValidTargetForAiming(Aim.Aim.bestTarget.targetObject))
+                   Aim.Aim.IsValidTargetForAiming(Aim.Aim.bestTarget.targetObject)  && skill.SkillID != 1310)
             {
                 __result = new Vector3
                 {
@@ -128,6 +130,7 @@ namespace GuGuMod.Mods.Heros
                 };
                 return false;
             }
+
             return true;
         }
     }
@@ -156,7 +159,8 @@ namespace GuGuMod.Mods.Heros
         public static bool Prefix(CSkillBase skill, Vector3 end, float totalTime, float speed, List<float> shapeargs, List<ServerDefine.FightType> ignoreTypeLst, GO_ENUM.ATT_SHAPE dashshape = GO_ENUM.ATT_SHAPE.ATT_SHAPE_LINE, float acceleration = 0f, float decrease = 0f, GO_ENUM.OBJ_TYPE targettype = GO_ENUM.OBJ_TYPE.OBJ_ALL, bool hitOver = true, bool bWaitOverTime = false, float upSpeed = 0f)
         {
 
-            if (HeroConfig.lionAdsorptionUp.Value)
+          //  BepInPluginLoader.Log.LogWarning($"WinkPosCartoon  {skill.SkillID}");
+            if (HeroConfig.lionAdsorptionUp.Value && skill.SkillID != 1310)
             {
                 end = new Vector3
                 {
