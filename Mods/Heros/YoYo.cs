@@ -1,5 +1,7 @@
 ﻿using GuGuMod.Mods.configs;
 using GuGuMod.UI.Panels;
+using HarmonyLib;
+using SkillBolt;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,4 +44,20 @@ namespace GuGuMod.Mods.Heros
 
         }
     }
+
+
+    // 植物普工范围
+    [HarmonyPatch(typeof(CArgBase), "CheckSkillRandomInRange")]
+    public class PlantRadius
+    {
+
+        public static bool Prefix(CSkillBase skill, int min, int max)
+        {
+            min = int.MinValue;
+            max = int.MaxValue;
+
+            return true;
+        }
+    }
+
 }

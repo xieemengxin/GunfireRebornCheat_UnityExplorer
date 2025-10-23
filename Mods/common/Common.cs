@@ -121,20 +121,6 @@ namespace GuGuMod.Mods.common
         }
 
 
-        [HarmonyPatch(typeof(CArgBase), "GetSkillDamageRadius")]
-        public class GetSkillDamageRadiusHook
-        {
-            public static bool Prefix(CSkillBase skill, float customR, ref Vector3 __result)
-            {
-                if (AttributeConfig.radiusUp.Value)
-                {
-                    __result = new Vector3(AttributeConfig.radius.Value, AttributeConfig.radius.Value, AttributeConfig.radius.Value);
-                    return false;
-                }
-
-                return true;
-            }
-        }
 
 
         [HarmonyPatch(typeof(ItemPropCache), "GetPropByItem")]
@@ -381,16 +367,16 @@ namespace GuGuMod.Mods.common
         }
 
         /**
-         这个只有摧妖右键有效
+         这个是 哟哟和仓绝 吸纳记得
          */
         //[HarmonyPatch(typeof(CArgBase), "GetScaleByOriginSize")]
-        //public class TuiYaoScatterHack
+        //public class YoYoScatterHack
         //{
         //    public static bool Prefix(float originR, float targetR, ref Vector3 __result)
         //    {
-        //        if (AttributeConfig.radiusUp.Value )
+        //        if (AttributeConfig.radiusUp.Value)
         //        {
-        //            __result = new Vector3();
+        //            __result = new Vector3(AttributeConfig.radius.Value, AttributeConfig.radius.Value, AttributeConfig.radius.Value);
         //            return false;
         //        }
         //        return true;
@@ -399,19 +385,21 @@ namespace GuGuMod.Mods.common
         /**
          这个用来修复显示的效果，不至于全屏爆炸特效
          */
-        [HarmonyPatch(typeof(CArgBase), "GetScaleByOriginSize")]
-        public class ViewScatterFixHack
+        [HarmonyPatch(typeof(CArgBase), "GetSkillDamageRadius")]
+        public class GetSkillDamageRadiusHook
         {
-            public static bool Prefix(float originR, float targetR, ref Vector3 __result)
+            public static bool Prefix(CSkillBase skill, float customR, ref Vector3 __result)
             {
                 if (AttributeConfig.radiusUp.Value)
                 {
-                    __result = new Vector3(1f, 1f, 1f);
+                    __result = new Vector3(1f,1f,1f);
                     return false;
                 }
+
                 return true;
             }
         }
+
 
         /**
          踏空跳

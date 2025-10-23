@@ -39,6 +39,7 @@ namespace GuGuMod.Mods.Heros
                         __result = 4;
                     }
                 }
+
             }
         }
 
@@ -359,6 +360,30 @@ namespace GuGuMod.Mods.Heros
         }
 
 
+        /**
+        技能通用修改
+         返回值为 float 类型
+        */
+        [HarmonyPatch]
+        public class GetSkillHeroAttrIntHook
+        {
+            private static MethodInfo TargetMethod()
+            {
+                return typeof(CArgBase).GetMethod("GetSkillHeroAttr", BindingFlags.Static | BindingFlags.Public).MakeGenericMethod(new Type[]
+                {
+                    typeof(int)
+                });
+            }
+            public static bool Prefix(CSkillBase skill, STR_ENUM.BASIC_PROP_LIST attr, ref int __result)
+            {
+                // yoyo 植物攻击速度，基本上只有yoyo用的到这个函数
+                if (attr == STR_ENUM.BASIC_PROP_LIST.AttSpeed) {
+                    __result = AttributeConfig.attSpeedval.Value;
+                }
+
+                return true;
+            }
+        }
 
 
 
