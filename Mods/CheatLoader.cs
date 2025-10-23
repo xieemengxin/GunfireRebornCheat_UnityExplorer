@@ -66,6 +66,14 @@ namespace GuGuMod.Mods
                 heroPanel.RefreshAllHeroSection(DataHelper.HeroData.GetInstance().m_HeroData);
 
                 SecurityManager.Instance.ClearImmortal();
+                SecurityManager.Instance.ClearLSCheckTag();
+                SecurityManager.Instance.ClearReportSource();
+
+                SFLoginManager.Instance.CurClearNum = 0;
+                SFLoginManager.Instance.ClearFunc();
+                SFLoginManager.Instance.ClearLSFuncTag();
+                SFLoginManager.Instance.ClearReportFunc();
+                SFLoginManager.Instance.CurClearNum = 0;
                 BepInPluginLoader.Log.LogWarning("------初始化作弊模块-----");
 
                 // 获取当前程序集（或指定 DLL）

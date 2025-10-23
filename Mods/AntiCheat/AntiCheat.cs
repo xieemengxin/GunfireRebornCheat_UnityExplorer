@@ -25,6 +25,17 @@ namespace GuGuMod.Mods.AntiCheat
             }
         }
 
+        [HarmonyPatch(typeof(SecurityManager), "IsImmortal")]
+        class SecurityInitEscape1
+        {
+            static void Postfix(ref bool __result)
+            {
+                BepInPluginLoader.Log.LogWarning($"-----IsImmortal 截断------");
+                __result = false;
+            }
+        }
+
+
         [HarmonyPatch(typeof(ScanruleData), "GetAllScanrule")]
         class ScanruleDataEscape
         {
@@ -54,7 +65,7 @@ namespace GuGuMod.Mods.AntiCheat
             static bool Prefix( string log)
             {
                 BepInPluginLoader.Log.LogWarning($"-----ClientRecord 记录作弊，{log} 已截断------");
-                return false;
+                return true;
             }
         }
 
@@ -78,6 +89,14 @@ namespace GuGuMod.Mods.AntiCheat
                 return false;
             }
         }
-
+        [HarmonyPatch(typeof(SFLoginManager), "InFuncTime")]
+        class SFLoginManagerEscapeInFuncTime
+        {
+            static void Postfix(ref bool __result)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- InFuncTime 截断------");
+                __result = false;
+            }
+        }
     }
 }

@@ -160,6 +160,7 @@ namespace GuGuMod.Mods.Heros
         {
 
           //  BepInPluginLoader.Log.LogWarning($"WinkPosCartoon  {skill.SkillID}");
+          // shift的冲刺不能吸附
             if (HeroConfig.lionAdsorptionUp.Value && skill.SkillID != 1310)
             {
                 end = new Vector3
