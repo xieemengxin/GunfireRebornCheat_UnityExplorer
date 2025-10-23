@@ -36,7 +36,7 @@ namespace GuGuMod.Mods.Heros
                 GameObject.Destroy(child.gameObject);
             }
 
-            GameObject row0 = UIFactory.CreateUIObject("OptionsRow", contentPanel);
+            GameObject row0 = UIFactory.CreateUIObject("OptionsRow0", contentPanel);
             UIFactory.SetLayoutElement(row0, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row0, false, false, true, true, 5, 2, 2, 2, 2);
 
@@ -44,7 +44,7 @@ namespace GuGuMod.Mods.Heros
             UIFactory.SetLayoutElement(cangJueAlertTitle.gameObject, minHeight: 25, minWidth: 85);
 
 
-            GameObject row1 = UIFactory.CreateUIObject("OptionsRow", contentPanel);
+            GameObject row1 = UIFactory.CreateUIObject("OptionsRow1", contentPanel);
             UIFactory.SetLayoutElement(row1, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row1, false, false, true, true, 5, 2, 2, 2, 2);
 
@@ -69,7 +69,8 @@ namespace GuGuMod.Mods.Heros
                 cangJueAttSpeedTitle.text = "狮子攻速倍率: " + val.ToString("0.00");
             });
 
-            GameObject row2 = UIFactory.CreateUIObject("OptionsRow", contentPanel);
+
+            GameObject row2 = UIFactory.CreateUIObject("OptionsRow2", contentPanel);
             UIFactory.SetLayoutElement(row2, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row2, false, false, true, true, 5, 2, 2, 2, 2);
 
