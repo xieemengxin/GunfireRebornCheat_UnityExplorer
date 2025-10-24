@@ -252,32 +252,21 @@ namespace GuGuMod.UI.Panels
                 AttributeConfig.attSpeed.Value = val;
             });
             
-            // 攻击射速值标题
-            Text attSpeedValLabel = UIFactory.CreateLabel(row7_new, "attSpeedValLabel", "攻击射速值");
-            UIFactory.SetLayoutElement(attSpeedValLabel.gameObject, minHeight: 25, minWidth: 120, flexibleWidth: 650);
-            
-            // 攻击射速输入框
-            InputFieldRef attSpeedValInput = UIFactory.CreateInputField(row7_new, "attSpeedValInput", "攻击射速值");
-            UIFactory.SetLayoutElement(attSpeedValInput.UIRoot, minHeight: 25, minWidth: 120, flexibleWidth: 650);
-            attSpeedValInput.Text = AttributeConfig.attSpeedval.Value.ToString();
-            attSpeedValInput.OnValueChanged += (string val) => {
-                try
-                {
-                    if (int.TryParse(val, out int value))
-                    {
-                        AttributeConfig.attSpeedval.Value = value;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    // 假设 GuGuCore.Log 存在用于日志记录
-                    GuGuCore.Log($"解析攻击射速输入值错误: {ex.Message}");
-                }
-            };
-            AttributeConfig.attSpeedval.OnValueChanged += (int val) => {
-                if (attSpeedValInput != null && attSpeedValInput.Component != null)
-                    attSpeedValInput.Text = val.ToString();
-            };
+            // 攻速
+            Text attSpeedRatioTitle = UIFactory.CreateLabel(row7_new, "attSpeedRatioTitle", "攻速倍率");
+            UIFactory.SetLayoutElement(attSpeedRatioTitle.gameObject, minHeight: 25, minWidth: 40, flexibleWidth: 650);
+            GameObject attSpeedRatioSliderObj = UIFactory.CreateSlider(row7_new, "attSpeedRatioSlider", out Slider attSpeedRatioSlider);
+            UIFactory.SetLayoutElement(attSpeedRatioSliderObj, minHeight: 25, minWidth: 180);
+            attSpeedRatioSlider.value = AttributeConfig.attSpeedRatio.Value;
+            attSpeedRatioSlider.minValue = 1f;
+            attSpeedRatioSlider.maxValue = 10f;
+            attSpeedRatioSlider.onValueChanged.AddListener((float val) => {
+                AttributeConfig.attSpeedRatio.Value = val;
+                attSpeedRatioTitle.text = "总攻速倍率: " + val.ToString("0.00");
+            });
+
+
+
 
             //第七行
             GameObject row7 = UIFactory.CreateUIObject("optionRow7", this.ContentRoot);

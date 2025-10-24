@@ -152,16 +152,42 @@ namespace GuGuMod.Mods.common
                 __result.AttDistance = AttributeConfig.attDis.Value;
 
                 // 缚妖改攻速打不出来子弹
-                if (AttributeConfig.attSpeed.Value && itemid != 1709)
+                if (AttributeConfig.attSpeed.Value )
                 {
 
-                    Il2CppSystem.Collections.Generic.List<int> list = new Il2CppSystem.Collections.Generic.List<int>(4);
-                    list.Add(AttributeConfig.attSpeedval.Value);
-                    list.Add(0);
-                    list.Add(0);
-                    list.Add(AttributeConfig.attSpeedval.Value);
-                    __result.AttSpeed = list;
+                    if (__result.AttSpeed != null && __result.AttSpeed.Count >= 4)
+                    {
+
+
+
+
+                        // 方案A：直接修改倍率（最简单）
+                        //  __result.AttSpeed[3] = (int)AttributeConfig.attSpeedRatio.Value * 10000;
+
+                        // 或者方案B：创建新List保留原始基础值
+
+                        //int baseValue = __result.AttSpeed[0];
+                        //Il2CppSystem.Collections.Generic.List<int> list = new Il2CppSystem.Collections.Generic.List<int>(4);
+                        //list.Add(baseValue);
+                        //list.Add(0);
+                        //list.Add(0);
+                        //list.Add((int)AttributeConfig.attSpeedRatio.Value * 10000);
+                        //__result.AttSpeed = list;
+
+                        var list = __result.AttSpeed;  // 取出
+                        list[3] = (int)(AttributeConfig.attSpeedRatio.Value * 10000);
+                        __result.AttSpeed = list;      // 赋值回去，触发setter
+
+                    }
                 }
+
+                // 准确度
+                Il2CppSystem.Collections.Generic.List<int> accuracyList = new Il2CppSystem.Collections.Generic.List<int>(4);
+                accuracyList.Add(100000000);    // value[0] 超高基础值
+                accuracyList.Add(0);         // value[1]
+                accuracyList.Add(0);         // value[2]
+                accuracyList.Add(100000);     // value[3] 1倍
+                __result.Accuracy = accuracyList;
 
             }
         }

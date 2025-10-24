@@ -28,7 +28,7 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> noCollider;
         public static ConfigElement<bool> shake;
         public static ConfigElement<bool> attSpeed;
-        public static ConfigElement<int> attSpeedval;
+        public static ConfigElement<float> attSpeedRatio;
         public static ConfigElement<bool> esp;
 
         public static ConfigElement<bool> bulletSpeedUp;
@@ -57,7 +57,7 @@ namespace GuGuMod.Mods.configs
             attDis = new("攻击距离", "攻击距离", 30f);
 
             attSpeed = new("攻击速度", "攻击速度", true);
-            attSpeedval = new("攻击速度值", "攻击速度", 10000);
+            attSpeedRatio = new("攻速倍率", "攻速倍率", 2f);
 
             pickUpRadius = new("拾取范围", "拾取范围", 5f);
 
