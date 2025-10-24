@@ -202,7 +202,7 @@ namespace GuGuMod.Mods.common
 
         private void Update()
         {
-            if (AttributeConfig.esp.Value )
+            if (AimConfig.espSwitch.Value )
             {
                 WeaponInscriptionMgr.Instance.RealShowTar();
             }

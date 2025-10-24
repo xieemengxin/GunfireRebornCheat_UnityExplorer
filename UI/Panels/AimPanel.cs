@@ -179,10 +179,10 @@ namespace GuGuMod.UI.Panels
             GameObject espObj = UIFactory.CreateToggle(fourthRow, "espToggle", out Toggle espToggle, out Text espText);
             UIFactory.SetLayoutElement(espObj, minHeight: 25, minWidth: 150);
             espText.text = "透视";
-            espToggle.isOn = AimConfig.esp.Value;
-            AimConfig.esp.OnValueChanged += (bool val) => espToggle.isOn = val;
+            espToggle.isOn = AimConfig.espSwitch.Value;
+            AimConfig.espSwitch.OnValueChanged += (bool val) => espToggle.isOn = val;
             espToggle.onValueChanged.AddListener((bool val) => {
-                AimConfig.esp.Value = val;
+                AimConfig.espSwitch.Value = val;
             });
 
 
