@@ -14,6 +14,7 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> muzzleAim;
         public static ConfigElement<bool> bulletNoCollider;
         public static ConfigElement<bool> shuriken;
+        public static ConfigElement<bool> esp;
 
 
         //弱点放大
@@ -72,6 +73,9 @@ namespace GuGuMod.Mods.configs
               "飞镖会在怪之间反弹，而非建筑",
               true);
 
+            esp = new("透视",
+             "透视",
+             true);
 
             weakReSize = new("弱点放大",
                 "弱点放大",
