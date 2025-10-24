@@ -1,4 +1,5 @@
 ﻿using DataHelper;
+using DYPublic.ZMPush;
 using Game;
 using GameWorkDllNS;
 using HarmonyLib;
@@ -92,10 +93,85 @@ namespace GuGuMod.Mods.AntiCheat
         [HarmonyPatch(typeof(SFLoginManager), "InFuncTime")]
         class SFLoginManagerEscapeInFuncTime
         {
-            static void Postfix(ref bool __result)
+            static bool Prefix(ref bool __result)
             {
                 BepInPluginLoader.Log.LogWarning($"----- InFuncTime 截断------");
                 __result = false;
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(SFLoginManager), "EPFuncCB")]
+        class SFLoginManagerEscapeEPFuncCB
+        {
+            static bool Prefix(int _code, string _msg)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- EPFuncCB 截断 {_code}, {_msg}------");
+                return false;
+            }
+        }
+
+
+
+        [HarmonyPatch(typeof(SFLoginManager), "IsFunc")]
+        class SFLoginManagerEscapeIsFunc
+        {
+            static bool Prefix(ref bool __result)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- IsFunc 截断------");
+                __result = false;
+                return false;
+            }
+        }
+
+
+        [HarmonyPatch(typeof(SFLoginManager), "LSFunc")]
+        class SFLoginManagerEscapeLSFunc
+        {
+            static bool Prefix(Il2CppSystem.Object sData)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- LSFunc 截断 {sData}------");
+                return false;
+            }
+        }
+
+
+
+        [HarmonyPatch(typeof(SFLoginManager), "ServerFunc")]
+        class SFLoginManagerEscapeServerFunc
+        {
+            static bool Prefix(string reason, int punishTime, int startTime)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- ServerFunc 截断 {reason} {punishTime}  {startTime}------");
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(SFLoginManager), "ClientFunc")]
+        class SFLoginManagerEscapeClientFunc
+        {
+            static bool Prefix(string _courseName)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- ClientFunc 截断 {_courseName} ------");
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(SFLoginManager), "ReportFunc")]
+        class SFLoginManagerEscapeReportFunc
+        {
+            static bool Prefix(string _report)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- ReportFunc 截断 {_report} ------");
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(ZMInfoPush), "PushCheatInfo")]
+        class ZMInfoPushPushCheatInfo
+        {
+            static bool Prefix(string _msg)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- PushCheatInfo 截断 {_msg} ------");
+                return false;
             }
         }
     }
