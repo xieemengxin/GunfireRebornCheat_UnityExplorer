@@ -568,6 +568,21 @@ namespace GuGuMod.Mods.common
                 return true;
             }
         }
+        // 棱刺开镜
+        [HarmonyPatch(typeof(CArgBase), "GetNowIsOnSnipe")]
+        public class GetNowIsOnSnipe
+        {
+            public static bool Prefix(CSkillBase skill, ref bool __result)
+            {
+                if (AttributeConfig.radiusUp.Value)
+                {
+                    __result = true;
+                    return false;
+                }
+
+                return true;
+            }
+        }
 
         // 碎玉/兔子大招，射多少剑
         [HarmonyPatch(typeof(CArgBase), "GetContinueCount")]
