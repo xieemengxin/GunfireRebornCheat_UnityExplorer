@@ -352,27 +352,21 @@ namespace GuGuMod.Mods.Aim
                 return true;
             }
         }
-        // IDA 无调用
-        //[HarmonyPatch(typeof(CArgBase), "CrtArgCustomPos")]
-        //public class SightAccPosHook
+        // 缚妖专用的
+        //[HarmonyPatch(typeof(CArgBase), "GetCameraDirPos")]
+        //public class GetCameraDirPos
         //{
-        //    public static bool Prefix(CSkillBase skill, CCartoonBase cartoon, ref Vector3 __result)
+        //    public static bool Prefix(CSkillBase skill, float distance, ref Vector3 __result)
         //    {
-        //        //BepInPluginLoader.Log.LogWarning(GetTargetInfo());
         //        if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
         //            IsValidTargetForAiming(bestTarget.targetObject))
         //        {
-        //            // 实时计算瞄准位置
-
-        //            //__result = GetBestAimPosition();
         //            __result = bestTarget.position;
-        //           return false;
-                    
+        //            return false;
         //        }
         //        return true;
         //    }
         //}
-
 
         // 这个实际替代了线性瞄准的方法
         [HarmonyPatch(typeof(CArgBase), "GetAimTargetPosition")]
@@ -384,9 +378,6 @@ namespace GuGuMod.Mods.Aim
                 if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
                     IsValidTargetForAiming(bestTarget.targetObject))
                 {
-                    // 实时计算瞄准位置
-
-                    //__result = GetBestAimPosition();
                     __result = bestTarget.position;
                     return false;
 
@@ -657,7 +648,23 @@ namespace GuGuMod.Mods.Aim
         //    }
         //}
 
-       // 路飞，子弹堵脸
+        // 王蛇的连电索敌
+        [HarmonyPatch(typeof(CActionBase), "NormalLockTargetList")]
+        public class NormalLockTargetListHook
+        {
+            public static bool Prefix(CSkillBase skill, int targetID, float lockAngle, float lockDis, int state = 0, int lockCount = 0)
+            {
+                if (AimConfig.slientAim.Value)
+                {
+                    lockAngle = 360;
+                    lockDis = AttributeConfig.radius.Value;
+                    lockCount = 32;
+                }
+                return true;
+            }
+        }
+
+        // 路飞，子弹堵脸
         [HarmonyPatch(typeof(CArgBase), "GetMuzzlePosition")]
         public class GetMuzzlePositionHook
         {
@@ -688,6 +695,63 @@ namespace GuGuMod.Mods.Aim
                 return true;
             }
         }
+        [HarmonyPatch(typeof(CArgBase), "GetMuzzlePos")]
+        public class GetMuzzlePosHook
+        {
+            public static bool Prefix(CSkillBase skill, ref Vector3 __result)
+            {
+                if (AimConfig.muzzleAim.Value && bestTarget.targetObject != null &&
+                    IsValidTargetForAiming(bestTarget.targetObject))
+                {
+                    // 实时计算瞄准位置
+                    Vector3 aimPos = GetBestAimPosition();
+
+                    if (HeroCtrlMgr.HeroObj.playerProp.CurWeapon.Contains(1509))
+                    {
+                        __result = new Vector3
+                        {
+                            x = bestTarget.position.x,
+                            y = bestTarget.position.y + bestTarget.forward.y + 2f,
+                            z = bestTarget.position.z
+                        };
+                    }
+                    else
+                    {
+                        __result = bestTarget.point;
+                    }
+
+                    return false;
+                }
+                return true;
+            }
+        }
+        // 增强的追踪，缚妖这种
+        [HarmonyPatch(typeof(TraceCartoon), "EnableCtrl")]
+        public class TraceCartoonHook
+        {
+            public static bool Prefix(CSkillBase skill, Vector3 start, Vector3 end, int pierce, float distance, float speed, Vector3 showstart = default(Vector3), GO_ENUM.OBJ_TYPE targettype = GO_ENUM.OBJ_TYPE.OBJ_ALL, UnityEngine.Object effect = null, int targetID = 0, float liveTime = 0f, UnityEngine.Object trailEffect = null, float effectLiveTime = 0f, float lineDistance = 0f, float angle = 0f, bool lockWeakness = false, float lockAngle = 0f, float canDesAngle = 0f, float lockDis = 0f, float IgnoreDefalutDis = 0f, bool IgnoreSummon = false, int iIgnoreMonsterID = 0, bool FilterDie = true, bool lockFromCartoon = false, bool isMultipleBeacon = false, Vector3 targetOffset = default(Vector3), bool arriveDoTrigger = false, float accelerated = 0f, bool lockSumm = false, bool lockCanDestroy = false, bool lockHideDoor = false, bool isBlocked = false, bool isMonsterFirst = false, bool lockExplode = false, int traceTimes = 1, ServerDefine.FightType maskFightType = ServerDefine.FightType.NWARRIOR_DROP, bool noTargetOver = false, bool searchByDistance = false)
+            {
+                if (AimConfig.slientAim.Value)
+                {
+                    distance = 999f;
+                    targettype = GO_ENUM.OBJ_TYPE.OBJ_ENEMY;
+                    lockWeakness = true;
+                    pierce = 99;
+                    iIgnoreMonsterID = 0;
+                    isMonsterFirst = true;
+                    angle = 180f;
+                    lockAngle = 180f;
+                    lockDis = 999f;
+                    lineDistance = 999f;
+                    accelerated = 30f;
+                    isBlocked = false;
+                    traceTimes = 10;
+                }
+                return true;
+            }
+        }
+
+
 
         // 纷飞的散射
         [HarmonyPatch(typeof(SplitTraceCartoon), "Enable")]
@@ -695,23 +759,23 @@ namespace GuGuMod.Mods.Aim
         {
             public static bool Prefix(CSkillBase skill, Vector3 start, ref Vector3 end, int pierce, float distance, float speed, GO_ENUM.OBJ_TYPE targettype, UnityEngine.Object effect, float liveTime, UnityEngine.Object traileffect, float effectlivetime, float nullLockAngle, bool lockWeakness, bool forwardModel)
             {
-                if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
-                    IsValidTargetForAiming(bestTarget.targetObject))
+                if (AimConfig.slientAim.Value)
                 {
-                   
-                    end = bestTarget.position;
-
+                    distance = 999f;
+                    targettype = GO_ENUM.OBJ_TYPE.OBJ_ENEMY;
+                    lockWeakness = true;
+                    pierce = 99;
                 }
                 return true;
             }
         }
 
         public static UnityEngine.Vector3 lastPos = UnityEngine.Vector3.zero;
-
         // 飞镖飞出碰撞箱，记录一下飞镖的位置
         [HarmonyPatch(typeof(GrenadeTrigger), "OnTriggerExit")]
         public class Throw1
         {
+          
             public static void Postfix(Collider triggerobj, ref GrenadeTrigger __instance)
             {
                 if (AimConfig.shuriken.Value) {

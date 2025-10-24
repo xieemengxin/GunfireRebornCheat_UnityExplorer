@@ -1,6 +1,7 @@
 ﻿using BepInEx.Core.Logging.Interpolation;
 using BepInEx.Logging;
 using BulletChange;
+using DYPublic;
 using GuGuMod.Mods.Aim;
 using GuGuMod.Mods.configs;
 using HarmonyLib;
@@ -142,7 +143,7 @@ namespace GuGuMod.Mods.common
                 }
 
                 // 子弹速度
-                if (AttributeConfig.bulletSpeedUp.Value) {
+                if (AttributeConfig.bulletSpeedUp.Value ) {
                     __result.BulletSpeed = AttributeConfig.bulletSpeed.Value;
                 }
 
@@ -150,10 +151,8 @@ namespace GuGuMod.Mods.common
                 __result.AttDis = AttributeConfig.attDis.Value;
                 __result.AttDistance = AttributeConfig.attDis.Value;
 
-
-                __result.Enable = 1;
-
-                if (AttributeConfig.attSpeed.Value)
+                // 缚妖改攻速打不出来子弹
+                if (AttributeConfig.attSpeed.Value && itemid != 1709)
                 {
 
                     Il2CppSystem.Collections.Generic.List<int> list = new Il2CppSystem.Collections.Generic.List<int>(4);
@@ -303,6 +302,12 @@ namespace GuGuMod.Mods.common
                 if (attr == STR_ENUM.INFO_PROP_LIST.ExplodeDelay && HeroConfig.lionUp.Value)
                 {
                     __result = (int) ((HeroConfig.cangJueAttSpeed.Value - 1) * 100);
+                    return false;
+                }
+
+                // 最大目标数量
+                if (attr == STR_ENUM.INFO_PROP_LIST.MaxTarget && AttributeConfig.radiusUp.Value) {
+                    __result = 99;
                     return false;
                 }
 
@@ -498,8 +503,91 @@ namespace GuGuMod.Mods.common
         {
             public static bool Prefix(CSkillBase skill, bool enable, int forbidRule)
             {
+              //  BepInPluginLoader.Log.LogWarning($"skill {skill.SkillID}");
+          
                 return false;
             }
         }
+
+
+        // 王蛇，暴击
+        [HarmonyPatch(typeof(CArgBase), "IsCrazyShoot")]
+        public class IsCrazyShoot
+        {
+            public static bool Prefix(CSkillBase skill,ref bool __result)
+            {
+                if ( AttributeConfig.radiusUp.Value) {
+                    __result = true;
+                    return false;
+                }
+
+                return true;
+            }
+        }
+        [HarmonyPatch(typeof(CArgBase), "CheckHasInscription")]
+        public class CheckHasInscription
+        {
+            public static bool Prefix(CSkillBase skill, int sid, ref bool __result)
+            {
+                if (AttributeConfig.radiusUp.Value && sid == 13115)
+                {
+                    __result = true;
+                    return false;
+                }
+
+                return true;
+            }
+        }
+        // 示缺 是否开镜
+        [HarmonyPatch(typeof(CArgBase), "IsOpenIronSnipe")]
+        public class IsOpenIronSnipe
+        {
+            public static bool Prefix(CSkillBase skill, ref bool __result)
+            {
+                if (AttributeConfig.radiusUp.Value)
+                {
+                    __result = true;
+                    return false;
+                }
+
+                return true;
+            }
+        }
+        // 狙击枪+王蛇 是否开镜
+        [HarmonyPatch(typeof(CArgBase), "IsOpenSnipe")]
+        public class IsOpenSnipe
+        {
+            public static bool Prefix(CSkillBase skill, ref bool __result)
+            {
+                if (AttributeConfig.radiusUp.Value)
+                {
+                    __result = true;
+                    return false;
+                }
+
+                return true;
+            }
+        }
+
+        // 碎玉/兔子大招，射多少剑
+        [HarmonyPatch(typeof(CArgBase), "GetContinueCount")]
+        public class GetContinueCount
+        {
+            public static bool Prefix(CSkillBase skill, ref int __result)
+            {
+                if (skill.SkillID != 1312) {
+                    __result = 999999;
+                    return false;
+
+                }
+                return true;
+            }
+        }
+
+        
+
+
+
+
     }
 }

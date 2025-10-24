@@ -26,13 +26,14 @@ namespace GuGuMod.Mods.Heros
             public static void Postfix(CSkillBase skill, string key, ref int __result)
             {
 
-               // BepInPluginLoader.Log.LogWarning(string.Format("技能ID: {0}  属性Key：{1}  属性值：{2}", skill.SkillID, key, __result));
+                //BepInPluginLoader.Log.LogWarning(string.Format("技能ID: {0}  属性Key：{1}  属性值：{2}", skill.SkillID, key, __result));
                 if (HeroConfig.owlUp.Value && HeroConfig.owlTopE.Value) {
                     // 释放E时空槽位的个数
                     if ("EmptyGroove".Equals(key))
                     {
-                        __result = 0;
+                        __result = 4;
                     }
+
                     // 释放E的等级，满级是4
                     if ("Comb".Equals(key))
                     {
@@ -239,13 +240,12 @@ namespace GuGuMod.Mods.Heros
                     return false;
                 }
 
-
-                if (HeroConfig.xiaoJiu_Missel_nocd.Value && ((sid >= 3301 && sid <= 3318) || (sid >= 5025 && sid <= 5027) || (sid >= 5426 && sid <= 5429)))
+                // 小九
+                if (HeroConfig.xiaoJiu_Missel_nocd.Value && ((sid >= 3301 && sid <= 3318 ) || (sid >= 5025 && sid <= 5027) || (sid >= 5426 && sid <= 5429)))
                 {
                     __result = maxLevel;
                     return false;
                 }
-
 
                 return true;
             }
@@ -262,7 +262,11 @@ namespace GuGuMod.Mods.Heros
             {
                 if (HeroConfig.owlUp.Value && stateSID == 32763)
                 {
-                    __result = HeroConfig.owlCardNum.Value;
+                    __result = 99999;
+                }
+
+                if (HeroConfig.Ling_executeNoDemand.Value && stateSID == 33007) {
+                    __result = 720;
                 }
                
 
@@ -358,34 +362,6 @@ namespace GuGuMod.Mods.Heros
                 return true;
             }
         }
-
-
-        /**
-        技能通用修改
-         返回值为 float 类型
-        */
-        [HarmonyPatch]
-        public class GetSkillHeroAttrIntHook
-        {
-            private static MethodInfo TargetMethod()
-            {
-                return typeof(CArgBase).GetMethod("GetSkillHeroAttr", BindingFlags.Static | BindingFlags.Public).MakeGenericMethod(new Type[]
-                {
-                    typeof(int)
-                });
-            }
-            public static bool Prefix(CSkillBase skill, STR_ENUM.BASIC_PROP_LIST attr, ref int __result)
-            {
-                // yoyo 植物攻击速度，基本上只有yoyo用的到这个函数
-                if (attr == STR_ENUM.BASIC_PROP_LIST.AttSpeed) {
-                    __result = AttributeConfig.attSpeedval.Value;
-                }
-
-                return true;
-            }
-        }
-
-
 
     }
 }
