@@ -142,7 +142,7 @@ namespace GuGuMod.Mods.AntiCheat
         {
             static bool Prefix(string reason, int punishTime, int startTime)
             {
-                BepInPluginLoader.Log.LogWarning($"----- ServerFunc 截断 {reason} {punishTime}  {startTime}------");
+                BepInPluginLoader.Log.LogWarning($"----- 作弊同步 截断 {reason} {punishTime}  {startTime}------");
                 return false;
             }
         }
