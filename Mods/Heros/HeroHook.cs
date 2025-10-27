@@ -416,24 +416,29 @@ namespace GuGuMod.Mods.Heros
                     //    return false;
                     //}
                 }
+                // 寒霜在地上转圈能打多少下
+                if (AttributeConfig.radiusUp.Value && skill.SkillID == 9213 && key == "HitCount") {
+                    __result = 999;
+                }
 
                 return true;
             }
         }
-
         // 充能时间
         [HarmonyPatch(typeof(ChargeCartoon), "EnableCtrl")]
         public class ChargeCartoonHook
         {
             public static bool Prefix(CSkillBase skill, int intervalTime, int maxChargeLevel, int perBulletCost, bool autoEnd, bool advanceEnd, UnityEngine.Object effect = null, bool halfEnd = false, float offsetTime = 0f, bool breaktips = true, UnityEngine.Object scanEffect = null, float scanAngle = 0f, float scanDistance = 0f, float minEffectScale = 1f, int maxScanNum = 0, int showEffectLevel = 0, int prepareTime = 0, bool hasLv0 = false, bool allowMaxChargeLowAmmo = false)
             {
-                if (AttributeConfig.damintervalUp.Value) {
+                if (AttributeConfig.damintervalUp.Value)
+                {
                     intervalTime = intervalTime / 100000;
                 }
 
                 return true;
             }
         }
+
 
         // 小鹿爆炸的范围
         [HarmonyPatch(typeof(CArgBase), "GetThrowBoomRadiusByShape")]

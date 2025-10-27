@@ -34,6 +34,8 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> bulletSpeedUp;
         public static ConfigElement<int> bulletSpeed;
 
+        public static ConfigElement<float> moveSpeedRatio;
+
         public static void CreateConfigElements() {
             infiniteAmmo = new("无限子弹",
                 "无限子弹",
@@ -71,6 +73,9 @@ namespace GuGuMod.Mods.configs
 
             bulletSpeedUp = new("自定义子弹速度", "自定义子弹速度", true);
             bulletSpeed = new("子弹速度", "子弹速度", 100);
+
+
+            moveSpeedRatio = new("移速倍率", "移速倍率", 2f);
         }
 
     }

@@ -4,9 +4,11 @@ using BulletChange;
 using DYPublic;
 using GuGuMod.Mods.Aim;
 using GuGuMod.Mods.configs;
+using GuGuMod.Tests;
 using HarmonyLib;
 using HeroAttState;
 using HeroCameraName;
+using HeroMoveState;
 using Il2CppSystem.Diagnostics;
 using Item;
 using KinematicCharacterController;
@@ -635,8 +637,19 @@ namespace GuGuMod.Mods.common
             }
         }
 
-        
 
+
+
+        //[HarmonyPatch(typeof(SuperCharacterController), "Move")]
+        //public class SuperCharacterController_Move_Patch
+        //{
+        //    public static bool Prefix(ref Vector3 v3)
+        //    {
+        //        v3.x *= AttributeConfig.moveSpeedRatio.Value;
+        //        v3.z *= AttributeConfig.moveSpeedRatio.Value;
+        //        return true;
+        //    }
+        //}
 
 
 

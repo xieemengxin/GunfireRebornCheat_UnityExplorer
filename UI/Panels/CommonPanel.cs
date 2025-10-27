@@ -377,6 +377,24 @@ namespace GuGuMod.UI.Panels
             };
 
 
+            //第11
+            GameObject row11 = UIFactory.CreateUIObject("optionrow11", this.ContentRoot);
+            UIFactory.SetLayoutElement(row11, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row11, false, false, true, true, 5, 2, 2, 2, 2);
+
+
+            //Text moveSpeedRatioTitle = UIFactory.CreateLabel(row11, "moveSpeedRatioTitle", "总移速倍率");
+            //UIFactory.SetLayoutElement(moveSpeedRatioTitle.gameObject, minHeight: 25, minWidth: 40, flexibleWidth: 120);
+            //GameObject moveSpeedRatioSliderObj = UIFactory.CreateSlider(row11, "moveSpeedRatioSlider", out Slider moveSpeedRatioSlider);
+            //UIFactory.SetLayoutElement(moveSpeedRatioSliderObj, minHeight: 25, minWidth: 180);
+            //moveSpeedRatioSlider.value = AttributeConfig.moveSpeedRatio.Value;
+            //moveSpeedRatioSlider.minValue = 1f;
+            //moveSpeedRatioSlider.maxValue = 10f;
+            //moveSpeedRatioSlider.onValueChanged.AddListener((float val) => {
+            //    AttributeConfig.moveSpeedRatio.Value = val;
+            //    moveSpeedRatioTitle.text = "总移速倍率: " + val.ToString("0.00");
+            //});
+
 
         }
     }
