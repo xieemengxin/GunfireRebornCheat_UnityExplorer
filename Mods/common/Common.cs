@@ -556,8 +556,15 @@ namespace GuGuMod.Mods.common
         {
             public static bool Prefix(CSkillBase skill, int sid, ref bool __result)
             {
+                // 王蛇机瞄出弱点
                 if (AttributeConfig.radiusUp.Value && sid == 13115)
                 {
+                    __result = true;
+                    return false;
+                }
+
+                // 速射弓，追踪箭
+                if (AttributeConfig.radiusUp.Value && sid == 13111) {
                     __result = true;
                     return false;
                 }
@@ -565,6 +572,25 @@ namespace GuGuMod.Mods.common
                 return true;
             }
         }
+
+        [HarmonyPatch(typeof(CArgBase), "GetRandomInRange")]
+        public class GetRandomInRange
+        {
+            public static bool Prefix(CSkillBase skill, int min, int max, ref int __result)
+            {
+            
+                // 速射弓，追踪箭的概率判断，修改为100%
+                if (AttributeConfig.radiusUp.Value && skill.SkillID == 13111)
+                {
+                    __result = 10;
+                    return false;
+                }
+
+                return true;
+            }
+        }
+
+
         // 示缺 是否开镜
         [HarmonyPatch(typeof(CArgBase), "IsOpenIronSnipe")]
         public class IsOpenIronSnipe
@@ -620,7 +646,6 @@ namespace GuGuMod.Mods.common
                 if (skill.SkillID != 1312) {
                     __result = 999999;
                     return false;
-
                 }
                 return true;
             }
