@@ -1,5 +1,7 @@
 ﻿using GuGuMod.Mods;
 using GuGuMod.Mods.GMPro;
+using StandaloneWorks;
+using SteamHome;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,9 +32,12 @@ namespace GuGuMod.UI.Panels
         private TableDataSource dataSource;
         private ScrollPool<DataEntryCell> scrollPool;
 
+        public bool isMaster = false;
+
         //GMPro是否已注入
         private bool GMProInjected = false;
         private Text injectedStatus;
+        public Text masterLabel;
 
         private InputFieldRef codeInputField;
         protected override void ConstructPanelContent()
@@ -72,6 +77,8 @@ namespace GuGuMod.UI.Panels
                     GuGuCore.Log("GMPro注入成功");
                 }
             };
+            // 是不是主机
+            masterLabel = UIFactory.CreateLabel(injectRow, "masterLabel", isMaster ? "你是队长" : "你不是队长", TextAnchor.MiddleLeft, isMaster ? Color.green : Color.white);
 
 
 
@@ -297,11 +304,19 @@ namespace GuGuMod.UI.Panels
                 GuGuCore.Log($"加载脚本内容时出错: {ex.Message}");
             }
         }
-
+        /**
+         *  执行脚本，判断本人是不是房主
+         */
         private void ExecuteScript()
         {
             try
             {
+                if (!isMaster) {
+                    GuGuCore.Log("不是主机，不允许执行代码");
+                    return;
+                }
+               
+
                 if (codeInputField == null)
                 {
                     GuGuCore.Log("找不到代码输入框");

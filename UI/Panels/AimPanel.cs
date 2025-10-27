@@ -69,7 +69,7 @@ namespace GuGuMod.UI.Panels
 
             GameObject shurikenObj = UIFactory.CreateToggle(firstRow, "shurikenToggle", out Toggle shurikenToggle, out Text shurikenText);
             UIFactory.SetLayoutElement(shurikenObj, minHeight: 25, minWidth: 150);
-            shurikenText.text = "[棱镜]手里剑(需要开追踪)";
+            shurikenText.text = "[棱镜]手里剑(需要开追踪)[已失效]";
             shurikenToggle.isOn = AimConfig.shuriken.Value;
             AimConfig.shuriken.OnValueChanged += (bool val) => shurikenToggle.isOn = val;
             shurikenToggle.onValueChanged.AddListener((bool val) => {

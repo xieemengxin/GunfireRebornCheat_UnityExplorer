@@ -363,5 +363,62 @@ namespace GuGuMod.Mods.Heros
             }
         }
 
+
+
+        /**
+         技能通用修改
+          返回值为 int 类型
+         */
+        [HarmonyPatch]
+        public class GetSkillVarCacheIntHook
+        {
+            private static MethodInfo TargetMethod()
+            {
+                return typeof(CArgBase).GetMethod("GetSkillVarCache", BindingFlags.Static | BindingFlags.Public).MakeGenericMethod(new Type[]
+                {
+                    typeof(int)
+                });
+            }
+            public static bool Prefix(CSkillBase skill, string key, ref int __result)
+            {
+                if (HeroConfig.lionUp.Value) {
+                    // 连击除数，默认是4，第四下特殊攻击
+                    // 超过4之后，后续几下攻击没有动作
+                    if (key == "ChainTimes") {
+                        __result = HeroConfig.lionChainTimes.Value;
+                        return false;
+                    }
+                    //if (key == "PFSkillCount") {
+                    //    __result = 9999;
+                    //    return false;
+                    //}
+                }
+
+                return true;
+            }
+        }
+
+
+        //[HarmonyPatch(typeof(CActionBase), "SetSkillCacheIntPara")]
+        //public class SetSkillCacheIntParaHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, int num)
+        //    {
+        //        if (HeroConfig.lionUp.Value)
+        //        {
+        //            // 连击除数，默认是4，第四下特殊攻击
+        //            // 超过4之后，后续几下攻击没有动作
+        //            if (skill.SkillID == 1330 || skill.SkillID == 1336)
+        //            {
+        //                BepInPluginLoader.Log.LogWarning($"num: {num}");
+        //                num = 2;
+        //                return false;
+        //            }
+                    
+        //        }
+
+        //        return true;
+        //    }
+        //}
     }
 }

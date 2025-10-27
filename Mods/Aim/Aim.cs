@@ -771,6 +771,23 @@ namespace GuGuMod.Mods.Aim
         }
 
         public static UnityEngine.Vector3 lastPos = UnityEngine.Vector3.zero;
+        // 飞镖现在连续击中同一物体没有伤害了
+        //[HarmonyPatch(typeof(ThrowLogicCartoon), "EnableCtrl")]
+        //public class ThrowFix
+        //{
+
+        //    public static bool Prefix(CSkillBase skill, Vector3 start, Vector3 dir, float speed, int delayTrigger, bool hitOver, bool hitStaticOver, UnityEngine.Object effect, UnityEngine.Object trailEffect = null, int pierce = 0, float fallAccVec = 0f, float radius = 0f, GO_ENUM.OBJ_TYPE targettype = GO_ENUM.OBJ_TYPE.OBJ_ENEMY, GO_ENUM.HIT_OVER_TYPE hitovertype = GO_ENUM.HIT_OVER_TYPE.HIT_OVER_NORMAL, bool ignoreShield = false, bool ignorePetrochemical = false, bool rebound = true)
+        //    {
+        //        if (AimConfig.shuriken.Value)
+        //        {
+
+        //            hitOver = false;
+
+
+        //        }
+        //        return true;
+        //    }
+        //}
         // 飞镖飞出碰撞箱，记录一下飞镖的位置
         [HarmonyPatch(typeof(GrenadeTrigger), "OnTriggerExit")]
         public class Throw1
@@ -779,6 +796,9 @@ namespace GuGuMod.Mods.Aim
             public static void Postfix(Collider triggerobj, ref GrenadeTrigger __instance)
             {
                 if (AimConfig.shuriken.Value) {
+
+              
+
                     lastPos = __instance.gameObject.transform.position;
                 }
                
@@ -793,6 +813,7 @@ namespace GuGuMod.Mods.Aim
 
                 if (AimConfig.shuriken.Value)
                 {
+                
                     lastPos = __instance.gameObject.transform.position;
                 }
             }
@@ -803,7 +824,7 @@ namespace GuGuMod.Mods.Aim
         public class Throw3
         {
 
-            private static readonly float turnDistance = 2f; // 穿透距离阈值
+            private static readonly float turnDistance = 4f; // 穿透距离阈值
             private static  float turnSpeed = 25f; // 转向速度
 
 
@@ -811,8 +832,9 @@ namespace GuGuMod.Mods.Aim
             {
                 if (AimConfig.shuriken.Value)
                 {
+                  
                     // 检查配置是否启用子弹追踪
-                    if (!AimConfig.bulletNoCollider.Value)
+                    if (!AimConfig.slientAim.Value)
                         return true;
 
                     if (AttributeConfig.bulletSpeedUp.Value) {

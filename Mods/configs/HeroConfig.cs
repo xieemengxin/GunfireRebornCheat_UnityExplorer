@@ -47,7 +47,9 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<bool> lionAdsorptionUp;
         public static ConfigElement<bool> lionHitUp;
         public static ConfigElement<float> cangJueAttSpeed;
-
+        public static ConfigElement<int> lionChainTimes;
+        public static ConfigElement<float> cangJueAngle;
+        public static ConfigElement<float> cangJueRadius;
 
         public static void CreateConfigElements()
         {
@@ -79,7 +81,10 @@ namespace GuGuMod.Mods.configs
             cangJueAttSpeed = new("狮子攻速倍数", "狮子攻速倍数", 2f);
             lionViewUp = new("狮子操控优化", "狮子操控优化", true); 
             lionAdsorptionUp = new("狮子吸附增强", "狮子吸附增强", true); 
-            lionHitUp = new("狮子命中优化", "狮子命中优化", true); 
-    }
+            lionHitUp = new("狮子命中优化", "狮子命中优化", true);
+            lionChainTimes = new("狮子连击除数", "狮子连击除数", 4);
+            cangJueAngle = new("狮子拳击角度", "狮子拳击角度", 90f);
+            cangJueRadius = new("狮子拳击距离", "狮子拳击距离", 15f);
+        }
     }
 }

@@ -181,14 +181,13 @@ namespace GuGuMod.Mods.common
                     }
                 }
 
-                // 准确度
-                Il2CppSystem.Collections.Generic.List<int> accuracyList = new Il2CppSystem.Collections.Generic.List<int>(4);
-                accuracyList.Add(100000000);    // value[0] 超高基础值
-                accuracyList.Add(0);         // value[1]
-                accuracyList.Add(0);         // value[2]
-                accuracyList.Add(100000);     // value[3] 1倍
-                __result.Accuracy = accuracyList;
-
+                // 准确度,这个同时代表了青鸾的散射程度
+                if (__result.Accuracy != null && __result.Accuracy.Count >= 4)
+                {
+                    var list = __result.Accuracy;  // 取出
+                    list[3] = (int)(10 * 10000);
+                    __result.Accuracy = list;      // 赋值回去，触发setter
+                }
             }
         }
 
@@ -324,7 +323,7 @@ namespace GuGuMod.Mods.common
                     return false;
                 }
 
-                // 这里是攻速
+                // 这里是仓绝攻速
                 if (attr == STR_ENUM.INFO_PROP_LIST.ExplodeDelay && HeroConfig.lionUp.Value)
                 {
                     __result = (int) ((HeroConfig.cangJueAttSpeed.Value - 1) * 100);
@@ -336,6 +335,8 @@ namespace GuGuMod.Mods.common
                     __result = 99;
                     return false;
                 }
+
+               
 
 
                 return true;
