@@ -398,7 +398,7 @@ namespace GuGuMod.Mods.Heros
             }
         }
 
-
+        // 充能时间
         [HarmonyPatch(typeof(ChargeCartoon), "EnableCtrl")]
         public class ChargeCartoonHook
         {
@@ -411,5 +411,22 @@ namespace GuGuMod.Mods.Heros
                 return true;
             }
         }
+
+        // 小鹿爆炸的范围
+        [HarmonyPatch(typeof(CArgBase), "GetThrowBoomRadiusByShape")]
+        public class GetThrowBoomRadiusByShapeHook
+        {
+            public static bool Prefix(CSkillBase skill, int iShape, float fDefault,ref float __result)
+            {
+                if (AttributeConfig.radiusUp.Value)
+                {
+                    __result = AttributeConfig.radius.Value;
+                    return false;
+                }
+
+                return true;
+            }
+        }
+
     }
 }
