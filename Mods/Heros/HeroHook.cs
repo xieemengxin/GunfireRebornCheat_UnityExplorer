@@ -399,26 +399,17 @@ namespace GuGuMod.Mods.Heros
         }
 
 
-        //[HarmonyPatch(typeof(CActionBase), "SetSkillCacheIntPara")]
-        //public class SetSkillCacheIntParaHook
-        //{
-        //    public static bool Prefix(CSkillBase skill, int num)
-        //    {
-        //        if (HeroConfig.lionUp.Value)
-        //        {
-        //            // 连击除数，默认是4，第四下特殊攻击
-        //            // 超过4之后，后续几下攻击没有动作
-        //            if (skill.SkillID == 1330 || skill.SkillID == 1336)
-        //            {
-        //                BepInPluginLoader.Log.LogWarning($"num: {num}");
-        //                num = 2;
-        //                return false;
-        //            }
-                    
-        //        }
+        [HarmonyPatch(typeof(ChargeCartoon), "EnableCtrl")]
+        public class ChargeCartoonHook
+        {
+            public static bool Prefix(CSkillBase skill, int intervalTime, int maxChargeLevel, int perBulletCost, bool autoEnd, bool advanceEnd, UnityEngine.Object effect = null, bool halfEnd = false, float offsetTime = 0f, bool breaktips = true, UnityEngine.Object scanEffect = null, float scanAngle = 0f, float scanDistance = 0f, float minEffectScale = 1f, int maxScanNum = 0, int showEffectLevel = 0, int prepareTime = 0, bool hasLv0 = false, bool allowMaxChargeLowAmmo = false)
+            {
+                if (AttributeConfig.damintervalUp.Value) {
+                    intervalTime = intervalTime / 100000;
+                }
 
-        //        return true;
-        //    }
-        //}
+                return true;
+            }
+        }
     }
 }

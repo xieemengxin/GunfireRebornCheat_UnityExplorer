@@ -135,7 +135,7 @@ namespace GuGuMod.UI.Panels
             //伤害间隔+老虎闪电链穿透时间
             GameObject damintervalUpObj = UIFactory.CreateToggle(row4, "damintervalUp", out Toggle damintervalToggle, out Text damintervalToggleText);
             UIFactory.SetLayoutElement(damintervalUpObj, minHeight: 25, minWidth: 150, flexibleWidth: 650);
-            damintervalToggleText.text = "伤害间隔缩小";
+            damintervalToggleText.text = "伤害间隔/充能时间缩小";
             damintervalToggle.isOn = AttributeConfig.damintervalUp.Value;
             damintervalToggle.onValueChanged.AddListener((bool val) => {
                 AttributeConfig.damintervalUp.Value = val;
