@@ -564,31 +564,15 @@ namespace GuGuMod.Mods.common
                 }
 
                 // 速射弓，追踪箭
-                if (AttributeConfig.radiusUp.Value && sid == 13111) {
-                    __result = true;
-                    return false;
-                }
+                //if (AttributeConfig.radiusUp.Value && sid == 13111) {
+                //    __result = true;
+                //    return false;
+                //}
 
                 return true;
             }
         }
 
-        [HarmonyPatch(typeof(CArgBase), "GetRandomInRange")]
-        public class GetRandomInRange
-        {
-            public static bool Prefix(CSkillBase skill, int min, int max, ref int __result)
-            {
-            
-                // 速射弓，追踪箭的概率判断，修改为100%
-                if (AttributeConfig.radiusUp.Value && skill.SkillID == 13111)
-                {
-                    __result = 10;
-                    return false;
-                }
-
-                return true;
-            }
-        }
 
 
         // 示缺 是否开镜
