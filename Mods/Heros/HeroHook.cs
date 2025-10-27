@@ -364,6 +364,29 @@ namespace GuGuMod.Mods.Heros
         }
 
 
+        /**
+         任务技能通用修改
+          返回值为 int 类型
+         */
+        [HarmonyPatch]
+        public class GetSkillHeroAttrIntHook
+        {
+            private static MethodInfo TargetMethod()
+            {
+                return typeof(CArgBase).GetMethod("GetSkillHeroAttr", BindingFlags.Static | BindingFlags.Public).MakeGenericMethod(new Type[]
+                {
+                    typeof(int)
+                });
+            }
+            public static bool Prefix(CSkillBase skill, STR_ENUM.BASIC_PROP_LIST attr, ref int __result)
+            {
+               
+                
+                return true;
+            }
+        }
+
+
 
         /**
          技能通用修改

@@ -53,14 +53,40 @@ namespace GuGuMod.Mods.Heros
                 HeroConfig.moqiuUp.Value = val;
             });
 
-            
 
+            Text moqiuWallRadiusTitle = UIFactory.CreateLabel(row, "moqiuWallRadiusTitle", "墨秋墙大小倍率: " + HeroConfig.moqiuWallRadius.Value.ToString());
+            GameObject moqiuWallRadiusSliderObj = UIFactory.CreateSlider(row, "moqiuWallRadiusSlider", out Slider moqiuWallRadiusSlider);
+            UIFactory.SetLayoutElement(moqiuWallRadiusTitle.gameObject, minHeight: 25, minWidth: 85);
+            UIFactory.SetLayoutElement(moqiuWallRadiusSliderObj, minHeight: 25, minWidth: 180);
+            moqiuWallRadiusSlider.value = HeroConfig.moqiuWallRadius.Value;
+            moqiuWallRadiusSlider.minValue = 1f;
+            moqiuWallRadiusSlider.maxValue = 10f;
+            moqiuWallRadiusSlider.onValueChanged.AddListener((float val) => {
+                HeroConfig.moqiuWallRadius.Value = val;
+                moqiuWallRadiusTitle.text = "墨秋墙大小倍率: " + val.ToString("0.00");
+            });
 
 
         }
 
 
 
-        
+        [HarmonyPatch(typeof(WallSummonCartoon), "EnableCtrl")]
+        public class WallSummonCartoonAOE
+        {
+            public static bool Prefix(CSkillBase skill, Vector3 start, Vector3 showstart, Vector3 end, Vector3 scale, int pierce, int summon, float distance, float speed, int livetime, GO_ENUM.OBJ_TYPE targettype = GO_ENUM.OBJ_TYPE.OBJ_ENEMY, UnityEngine.Object effect = null, bool ignoreStatic = false)
+            {
+                if (HeroConfig.moqiuUp.Value)
+                {
+                    scale = new UnityEngine.Vector3(scale.x * HeroConfig.moqiuWallRadius.Value, scale.y * HeroConfig.moqiuWallRadius.Value, scale.z * HeroConfig.moqiuWallRadius.Value);
+                    distance = AttributeConfig.attDis.Value;
+                    pierce = 9999;
+                    ignoreStatic = true;
+                }
+                return true;
+            }
+        }
+
+
     }
 }

@@ -34,7 +34,7 @@ namespace GuGuMod.Mods.configs
 
         //墨球增强
         public static ConfigElement<bool> moqiuUp;
-
+        public static ConfigElement<float> moqiuWallRadius;
 
         //猴子
         public static ConfigElement<bool> monkeyUp;
@@ -71,6 +71,9 @@ namespace GuGuMod.Mods.configs
        
 
             moqiuUp = new("墨球", "墨球", true);
+            moqiuWallRadius = new("墨球墙大小倍数", "墨球墙大小", 2f);
+
+
 
             monkeyUp = new("猴子增强", "猴子增强", true);
             monkeySpreadNum = new("猴子E目标数", "猴子E目标数", 4);
