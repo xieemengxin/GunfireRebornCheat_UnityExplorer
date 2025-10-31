@@ -407,10 +407,25 @@ namespace GuGuMod.Mods.Heros
                 if (HeroConfig.lionUp.Value) {
                     // 连击除数，默认是4，第四下特殊攻击
                     // 超过4之后，后续几下攻击没有动作
-                    if (key == "ChainTimes") {
-                        __result = HeroConfig.lionChainTimes.Value;
-                        return false;
+                    
+                    if (key == "ChainTimes" ) {
+                        // 基础式 1330
+                        if (skill.SkillID == 1330) {
+                            __result = HeroConfig.lionChainTimes.Value;
+                            return false;
+                        }
+
+                        //// 进阶式
+                        //if (skill.SkillID == 1336)
+                        //{
+                        //    __result = HeroConfig.lionChainTimes.Value;
+                        //    return false;
+                        //}
+
                     }
+                   
+
+
                     //if (key == "PFSkillCount") {
                     //    __result = 9999;
                     //    return false;

@@ -639,17 +639,57 @@ namespace GuGuMod.Mods.common
 
 
 
+        // 太子手雷不反弹
+        [HarmonyPatch(typeof(ThrowByPowerCartoon), "EnableCtrl")]
+        public class ThrowByPowerCartoonInstantBoom
+        {
+            public static bool Prefix(
+                CSkillBase skill,
+                Vector3 start,
+                Vector3 dir,
+                float speed,
+                float radius,
+                Vector3 upForce,
+                ref Vector2 bounciness,
+                ref int delayTrigger,           // ✅ ref 参数
+                ref bool hitOver,                // ✅ ref 参数
+                ref bool hitStaticOver,          // ✅ ref 参数
+                UnityEngine.Object grenade,
+                float liveTime,
+                UnityEngine.Object grenadeEffect,
+                float effectLiveTime,
+                float innerRadius,               // ❌ 去掉默认值
+                ref int pierce,                      // ❌ 去掉默认值
+                bool ignoreMonster,              // ❌ 去掉默认值
+                Vector2 hitUnitBounciness,       // ❌ 去掉默认值
+                GO_ENUM.OBJ_TYPE targettype,
+                ref GO_ENUM.HIT_OVER_TYPE hitovertype,  // ✅ ref 参数，❌ 去掉默认值
+                float changeRadius,              // ❌ 去掉默认值
+                float maxRadius,                 // ❌ 去掉默认值
+                bool ignorePetrochemical,        // ❌ 去掉默认值
+                ref int iTriggerBullet,              // ❌ 去掉默认值
+                bool ignoreShield,               // ❌ 去掉默认值
+                float checkWeaknessAngle,        // ❌ 去掉默认值
+                float checkWeaknessDis,          // ❌ 去掉默认值
+                bool canPierceWeakness,          // ❌ 去掉默认值
+                float hitFallAcc,                // ❌ 去掉默认值
+                float verticalThreshold)         // ❌ 去掉默认值
+            {
+                // 只在手雷技能时生效
+                if (skill?.SkillID == 1410)
+                {
+                    pierce = 2;
+                    bounciness = new Vector2(0f, 0f);
+                    delayTrigger = delayTrigger / 2;
+                    // hitOver = true;
+                    // hitStaticOver = true;
+                    //  hitovertype = GO_ENUM.HIT_OVER_TYPE.HIT_OVER_NORMAL;
+                    // delayTrigger = 0;  // 立即爆炸
+                }
 
-        //[HarmonyPatch(typeof(SuperCharacterController), "Move")]
-        //public class SuperCharacterController_Move_Patch
-        //{
-        //    public static bool Prefix(ref Vector3 v3)
-        //    {
-        //        v3.x *= AttributeConfig.moveSpeedRatio.Value;
-        //        v3.z *= AttributeConfig.moveSpeedRatio.Value;
-        //        return true;
-        //    }
-        //}
+                return true;  // 继续执行原方法
+            }
+        }
 
 
 

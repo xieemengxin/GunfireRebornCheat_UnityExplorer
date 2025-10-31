@@ -378,8 +378,11 @@ namespace GuGuMod.Mods.Aim
                 if (AimConfig.slientAim.Value && bestTarget.targetObject != null &&
                     IsValidTargetForAiming(bestTarget.targetObject))
                 {
-                    __result = bestTarget.position;
-                    return false;
+                  
+                   
+                   __result = bestTarget.position;
+                    
+                   return false;
 
                 }
                 return true;
@@ -397,9 +400,16 @@ namespace GuGuMod.Mods.Aim
                 {
                     // 实时计算瞄准位置
 
-                    //__result = GetBestAimPosition();
-                    __result = bestTarget.position;
-                    return false;
+
+                    if (skill.SkillID == 1410)
+                    {
+                        __result = bestTarget.foot;
+                    }
+                    else {
+                        __result = bestTarget.foot;
+                    }
+
+                        return false;
 
                 }
                 return true;
@@ -519,7 +529,7 @@ namespace GuGuMod.Mods.Aim
         //            //    Vector3 forward = bestTarget.targetObject.gameTrans.forward;
         //            //    __result = new Vector3(aimPos.x + 3f * forward.x, aimPos.y + localScale.y / 4f, aimPos.z + 3f * forward.z);
         //            //    return false;
-        //            __result = bestTarget.point;
+        //            __result = bestTarget.position;
         //            return false;
         //        }
         //        return true;
@@ -797,9 +807,9 @@ namespace GuGuMod.Mods.Aim
             {
                 if (AimConfig.shuriken.Value) {
 
-              
+                  
 
-                    lastPos = __instance.gameObject.transform.position;
+                  lastPos = __instance.gameObject.transform.position;
                 }
                
             }

@@ -64,7 +64,7 @@ namespace GuGuMod.Mods.Heros
             UIFactory.SetLayoutElement(cangJueAttSpeedSliderObj, minHeight: 25, minWidth: 180);
             cangJueAttSpeedSlider.value = HeroConfig.cangJueAttSpeed.Value;
             cangJueAttSpeedSlider.minValue = 1f;
-            cangJueAttSpeedSlider.maxValue = 3f;
+            cangJueAttSpeedSlider.maxValue = 10f;
             cangJueAttSpeedSlider.onValueChanged.AddListener((float val) => {
                 HeroConfig.cangJueAttSpeed.Value = val;
                 cangJueAttSpeedTitle.text = "狮子攻速倍率: " + val.ToString("0.00");
@@ -112,7 +112,7 @@ namespace GuGuMod.Mods.Heros
             UIFactory.SetLayoutElement(row3, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(row3, false, false, true, true, 5, 2, 2, 2, 2);
 
-            Text lionChainTimesLabel = UIFactory.CreateLabel(row3, "lionChainTimesLabel", "狮子连击打前{n}段");
+            Text lionChainTimesLabel = UIFactory.CreateLabel(row3, "lionChainTimesLabel", "基础式连击打前{n}段");
             UIFactory.SetLayoutElement(lionChainTimesLabel.gameObject, minHeight: 25, minWidth: 80, flexibleWidth: 650);
             InputFieldRef lionChainTimesInput = UIFactory.CreateInputField(row3, "lionChainTimesInput", "狮子连击除数");
             UIFactory.SetLayoutElement(lionChainTimesInput.UIRoot, minHeight: 25, minWidth: 80, flexibleWidth: 650);
@@ -134,6 +134,31 @@ namespace GuGuMod.Mods.Heros
                 if (lionChainTimesInput != null && lionChainTimesInput.Component != null)
                     lionChainTimesInput.Text = val.ToString();
             };
+
+
+
+            //Text lionChainTimesUpLabel = UIFactory.CreateLabel(row3, "lionChainTimesUpLabel", "进阶式连击打前{n}段");
+            //UIFactory.SetLayoutElement(lionChainTimesUpLabel.gameObject, minHeight: 25, minWidth: 80, flexibleWidth: 650);
+            //InputFieldRef lionChainTimesUpInput = UIFactory.CreateInputField(row3, "lionChainTimesUpInput", "狮子连击除数");
+            //UIFactory.SetLayoutElement(lionChainTimesUpInput.UIRoot, minHeight: 25, minWidth: 80, flexibleWidth: 650);
+            //lionChainTimesUpInput.Text = HeroConfig.lionChainTimesUp.Value.ToString();
+            //lionChainTimesUpInput.OnValueChanged += (string val) => {
+            //    try
+            //    {
+            //        if (int.TryParse(val, out int value))
+            //        {
+            //            HeroConfig.lionChainTimesUp.Value = value;
+            //        }
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        GuGuCore.Log($"解析输入值错误: {ex.Message}");
+            //    }
+            //};
+            //HeroConfig.lionChainTimesUp.OnValueChanged += (int val) => {
+            //    if (lionChainTimesUpInput != null && lionChainTimesUpInput.Component != null)
+            //        lionChainTimesUpInput.Text = val.ToString();
+            //};
 
 
 
@@ -355,4 +380,18 @@ namespace GuGuMod.Mods.Heros
         }
     }
 
+
+    //[HarmonyPatch(typeof(CActionBase), "SetSkillCacheIntPara")]
+    //public class CActionBasePatch
+    //{
+    //    public static bool Prefix(CSkillBase skill,ref int num)
+    //    {
+    //        if (skill.SkillID == 1330) {
+    //            num = 2;
+    //        }
+    //        return true;
+    //    }
+    //}
+
+   
 }
