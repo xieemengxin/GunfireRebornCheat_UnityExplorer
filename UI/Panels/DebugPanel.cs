@@ -325,6 +325,19 @@ namespace GuGuMod.UI.Panels
             {
                 Debug.dumpForbid();
             };
+
+
+            //第13行
+            GameObject buttonRow13 = UIFactory.CreateUIObject("buttonRow13", this.ContentRoot);
+            UIFactory.SetLayoutElement(buttonRow13, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow13, false, false, true, true, 5, 2, 2, 2, 2);
+
+            ButtonRef dumpUnlockData = UIFactory.CreateButton(buttonRow13, "dumpUnlockData", "解锁进度");
+            UIFactory.SetLayoutElement(dumpUnlockData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpUnlockData.OnClick += () =>
+            {
+                Debug.dumpUnlock();
+            };
         }
     }
 }

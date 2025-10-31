@@ -806,5 +806,40 @@ namespace GuGuMod.Mods.Debug
             
         }
 
+        internal static void dumpUnlock()
+        {
+            string filePath = Path.Combine(dumpPath, "ItemUnlock.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.UnLockInfoData.GetInstance().m_ItemUnlockData, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "RewardUnlock.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.UnLockInfoData.GetInstance().m_RewardLevelData, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "UnlockData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.UnLockInfoData.GetInstance().m_Unlockdata, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "NewUnlockData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewUnlockData.GetInstance().unlockdata, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "NewunlockSID2datas.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.NewUnlockData.GetInstance().unlockSID2datas, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
     }
 }

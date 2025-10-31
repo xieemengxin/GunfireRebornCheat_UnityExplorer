@@ -26,6 +26,16 @@ namespace GuGuMod.Mods.AntiCheat
             }
         }
 
+        [HarmonyPatch(typeof(SecurityManager), "EPStableCB")]
+        class EPStableCBEscape
+        {
+            static bool Prefix(int _code, string _msg)
+            {
+                BepInPluginLoader.Log.LogWarning($" code {_code} -- message {_msg}");
+                return false;
+            }
+        }
+
         [HarmonyPatch(typeof(SecurityManager), "IsImmortal")]
         class SecurityInitEscape1
         {

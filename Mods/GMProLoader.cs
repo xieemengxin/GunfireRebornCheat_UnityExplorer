@@ -44,7 +44,7 @@ namespace GuGuMod.Mods
         private static IntPtr hModule = IntPtr.Zero;
 
         public static bool LoadGMPro() {
-            GMProDllPath = Path.Combine(Directory.GetCurrentDirectory(), "BepInEx","GMPro","GMPro.dll");
+            GMProDllPath = Path.Combine(Directory.GetCurrentDirectory(), "BepInEx","GMPro","GMpro.dll");
             GuGuCore.Log($"GMPro 路径{GMProDllPath}");
             hModule =  LoadDll();
             if (hModule == IntPtr.Zero) {
