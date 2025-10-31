@@ -623,19 +623,19 @@ namespace GuGuMod.Mods.common
             }
         }
 
-        // 碎玉/兔子大招，射多少剑
-        [HarmonyPatch(typeof(CArgBase), "GetContinueCount")]
-        public class GetContinueCount
-        {
-            public static bool Prefix(CSkillBase skill, ref int __result)
-            {
-                if (skill.SkillID != 1312) {
-                    __result = 999999;
-                    return false;
-                }
-                return true;
-            }
-        }
+        //// 碎玉/兔子大招，射多少剑
+        //[HarmonyPatch(typeof(CArgBase), "GetContinueCount")]
+        //public class GetContinueCount
+        //{
+        //    public static bool Prefix(CSkillBase skill, ref int __result)
+        //    {
+        //        if (skill.SkillID != 1312) {
+        //            __result = 999999;
+        //            return false;
+        //        }
+        //        return true;
+        //    }
+        //}
 
 
 
