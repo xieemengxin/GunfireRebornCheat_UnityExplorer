@@ -140,7 +140,7 @@ namespace GuGuMod.Mods.AntiCheat
         {
             static bool Prefix(Il2CppSystem.Object sData)
             {
-                BepInPluginLoader.Log.LogWarning($"----- LSFunc 截断 {sData}------");
+                BepInPluginLoader.Log.LogWarning($"----- LSFunc 截断 {GameObjectExpand.ToJson(sData)}------");
                 return false;
             }
         }
