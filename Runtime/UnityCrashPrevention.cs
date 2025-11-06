@@ -10,7 +10,7 @@
 
             IEnumerable<MethodBase> patched = harmony.GetPatchedMethods();
             if (patched.Any())
-                GuGuCore.Log(
+                GuGuCore.LogWarning(
                     $"Initialized UnityCrashPrevention for: {string.Join(", ", patched.Select(it => $"{it.DeclaringType.Name}.{it.Name}").ToArray())}");
         }
 

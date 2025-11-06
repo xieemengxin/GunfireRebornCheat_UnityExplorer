@@ -161,7 +161,7 @@ namespace GuGuMod.UI.Panels
                 }
                 catch (Exception ex)
                 {
-                    GuGuCore.Log($"解析输入值错误: {ex.Message}");
+                    GuGuCore.LogWarning($"解析输入值错误: {ex.Message}");
                 }
             };
             AttributeConfig.daminterval.OnValueChanged += (int val) => {
@@ -201,7 +201,7 @@ namespace GuGuMod.UI.Panels
                 }
                 catch (Exception ex)
                 {
-                    GuGuCore.Log($"解析输入值错误: {ex.Message}");
+                    GuGuCore.LogWarning($"解析输入值错误: {ex.Message}");
                 }
             };
             AttributeConfig.keepTime.OnValueChanged += (int val) => {
@@ -368,7 +368,7 @@ namespace GuGuMod.UI.Panels
                 }
                 catch (Exception ex)
                 {
-                    GuGuCore.Log($"解析输入值错误: {ex.Message}");
+                    GuGuCore.LogWarning($"解析输入值错误: {ex.Message}");
                 }
             };
             AttributeConfig.bulletSpeed.OnValueChanged += (int val) => {

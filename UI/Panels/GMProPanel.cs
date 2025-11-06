@@ -65,7 +65,7 @@ namespace GuGuMod.UI.Panels
             {
                 if (GMProInjected)
                 {
-                    GuGuCore.Log("GMPro已注入");
+                    GuGuCore.LogWarning("GMPro已注入");
                     return;
                 }
                 //注入GMPro
@@ -74,7 +74,7 @@ namespace GuGuMod.UI.Panels
                     GMProInjected = true;
                     injectedStatus.text = "已注入";
                     injectedStatus.color = Color.green;
-                    GuGuCore.Log("GMPro注入成功");
+                    GuGuCore.LogWarning("GMPro注入成功");
                 }
             };
             // 是不是主机
@@ -226,7 +226,7 @@ namespace GuGuMod.UI.Panels
             }
             catch (Exception ex)
             {
-                GuGuCore.Log($"构建脚本编辑器UI时出错: {ex.Message}");
+                GuGuCore.LogWarning($"构建脚本编辑器UI时出错: {ex.Message}");
             }
 
         }
@@ -241,7 +241,7 @@ namespace GuGuMod.UI.Panels
                 Dropdown scriptDropdown = this.ContentRoot.transform.Find("MainContainer/BottomSection/ControlRow/ScriptDropdown")?.GetComponent<Dropdown>();
                 if (scriptDropdown == null)
                 {
-                    GuGuCore.Log("找不到脚本下拉框");
+                    GuGuCore.LogWarning("找不到脚本下拉框");
                     return;
                 }
 
@@ -256,7 +256,7 @@ namespace GuGuMod.UI.Panels
                 if (!Directory.Exists(scriptsDir))
                 {
                     Directory.CreateDirectory(scriptsDir);
-                    GuGuCore.Log($"创建Scripts目录: {scriptsDir}");
+                    GuGuCore.LogWarning($"创建Scripts目录: {scriptsDir}");
                 }
 
                 // 获取所有脚本文件
@@ -275,11 +275,11 @@ namespace GuGuMod.UI.Panels
                 scriptDropdown.value = 0;
                 scriptDropdown.RefreshShownValue();
 
-                GuGuCore.Log($"已刷新脚本列表，共找到{scriptFiles.Length}个脚本文件");
+                GuGuCore.LogWarning($"已刷新脚本列表，共找到{scriptFiles.Length}个脚本文件");
             }
             catch (Exception ex)
             {
-                GuGuCore.Log($"刷新脚本列表时出错: {ex.Message}");
+                GuGuCore.LogWarning($"刷新脚本列表时出错: {ex.Message}");
             }
         }
 
@@ -292,16 +292,16 @@ namespace GuGuMod.UI.Panels
                 {
                     string content = File.ReadAllText(filePath);
                     codeInputField.Text = content;
-                    GuGuCore.Log($"已加载脚本: {fileName}");
+                    GuGuCore.LogWarning($"已加载脚本: {fileName}");
                 }
                 else
                 {
-                    GuGuCore.Log($"脚本文件不存在: {filePath}");
+                    GuGuCore.LogWarning($"脚本文件不存在: {filePath}");
                 }
             }
             catch (Exception ex)
             {
-                GuGuCore.Log($"加载脚本内容时出错: {ex.Message}");
+                GuGuCore.LogWarning($"加载脚本内容时出错: {ex.Message}");
             }
         }
         /**
@@ -312,21 +312,21 @@ namespace GuGuMod.UI.Panels
             try
             {
                 if (!isMaster) {
-                    GuGuCore.Log("不是主机，不允许执行代码");
+                    GuGuCore.LogWarning("不是主机，不允许执行代码");
                     return;
                 }
                
 
                 if (codeInputField == null)
                 {
-                    GuGuCore.Log("找不到代码输入框");
+                    GuGuCore.LogWarning("找不到代码输入框");
                     return;
                 }
 
                 string code = codeInputField.Text;
                 if (string.IsNullOrWhiteSpace(code))
                 {
-                    GuGuCore.Log("代码为空，无法执行");
+                    GuGuCore.LogWarning("代码为空，无法执行");
                     return;
                 }
                 // 你的执行代码逻辑
@@ -334,7 +334,7 @@ namespace GuGuMod.UI.Panels
             }
             catch (Exception ex)
             {
-                GuGuCore.Log($"执行脚本时出错: {ex.Message}");
+                GuGuCore.LogWarning($"执行脚本时出错: {ex.Message}");
             }
         }
 

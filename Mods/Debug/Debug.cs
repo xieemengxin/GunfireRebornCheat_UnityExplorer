@@ -26,17 +26,17 @@ namespace GuGuMod.Mods.Debug
                 // 检查目录是否存在
                 if (!Directory.Exists(dumpPath))
                 {
-                    GuGuCore.Log($"创建Dumps文件夹: {dumpPath}");
+                    GuGuCore.LogWarning($"创建Dumps文件夹: {dumpPath}");
                     Directory.CreateDirectory(dumpPath);
                 }
                 else
                 {
-                    GuGuCore.Log($"Dumps文件夹已存在: {dumpPath}");
+                    GuGuCore.LogWarning($"Dumps文件夹已存在: {dumpPath}");
                 }
             }
             catch (Exception ex)
             {
-                GuGuCore.Log($"创建Dumps文件夹时出错: {ex.Message}");
+                GuGuCore.LogWarning($"创建Dumps文件夹时出错: {ex.Message}");
             }
         }
         public static void DumpCareerData()

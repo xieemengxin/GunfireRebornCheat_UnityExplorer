@@ -127,7 +127,7 @@ namespace GuGuMod.Mods.Heros
                 }
                 catch (Exception ex)
                 {
-                    GuGuCore.Log($"解析输入值错误: {ex.Message}");
+                    GuGuCore.LogWarning($"解析输入值错误: {ex.Message}");
                 }
             };
             HeroConfig.lionChainTimes.OnValueChanged += (int val) => {
@@ -152,7 +152,7 @@ namespace GuGuMod.Mods.Heros
             //    }
             //    catch (Exception ex)
             //    {
-            //        GuGuCore.Log($"解析输入值错误: {ex.Message}");
+            //        GuGuCore.LogWarning($"解析输入值错误: {ex.Message}");
             //    }
             //};
             //HeroConfig.lionChainTimesUp.OnValueChanged += (int val) => {
@@ -207,7 +207,7 @@ namespace GuGuMod.Mods.Heros
                 }
                 catch (Exception ex)
                 {
-                    GuGuCore.Log($"解析输入值错误: {ex.Message}");
+                    GuGuCore.LogWarning($"解析输入值错误: {ex.Message}");
                 }
             };
 

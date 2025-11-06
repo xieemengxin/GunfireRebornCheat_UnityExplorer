@@ -1,8 +1,11 @@
 ﻿using DataHelper;
+using DYPublic.Duonet;
 using DYPublic.ZMPush;
 using Game;
 using GameWorkDllNS;
 using HarmonyLib;
+using NetFunc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -92,6 +95,67 @@ namespace GuGuMod.Mods.AntiCheat
             }
         }
 
+        [HarmonyPatch(typeof(GameWorkNew), "Init")]
+        class GameWorkNewInit
+        {
+            static bool Prefix(ref bool __result)
+            {
+                __result = true;
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "Update")]
+        class GameWorkNewUpdate
+        {
+            static bool Prefix()
+            {
+              //  BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  Update 截断------");
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(GameWorkNew), "OnEPStableCB")]
+        class GameWorkNewOnEPStableCB
+        {
+            static bool Prefix(int _code, string _msg)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  OnEPStableCB{_code} {_msg} 截断------");
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(lsopenui), "LS2CFixedPythonCode")]
+        class lsopenuiFixPython
+        {
+            static bool Prefix(lsopenui_LS2CFixedPythonCodeClass data)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  LS2CFixedPythonCode{JsonConvert.SerializeObject(data.lstCode)}  截断------");
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(lsopenui), "LS2CFixedPythonEncryptCode")]
+        class lsopenuiLS2CFixedPythonEncryptCode
+        {
+            static bool Prefix(lsopenui_LS2CFixedPythonEncryptCodeClass data)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  LS2CFixedPythonEncryptCode{JsonConvert.SerializeObject(data.lstCode)}  截断------");
+                return false;
+            }
+        }
+
+
+        [HarmonyPatch(typeof(GameWorkNew), "OnScannerCB")]
+        class GameWorkNewOnScannerCB
+        {
+            static bool Prefix(string msg)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  OnScannerCB {msg} 截断------");
+                return false;
+            }
+        }
+
+
+
         [HarmonyPatch(typeof(SFLoginManager), "InitFunc")]
         class SFLoginManagerEscape
         {
@@ -133,6 +197,8 @@ namespace GuGuMod.Mods.AntiCheat
                 return false;
             }
         }
+
+
 
 
         [HarmonyPatch(typeof(SFLoginManager), "LSFunc")]

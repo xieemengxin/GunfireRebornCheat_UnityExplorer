@@ -149,10 +149,10 @@ namespace GuGuMod.Mods.Aim
                         Vector3 position2 = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).position;
                         Vector3 forward = bestTarget.targetObject.BodyPartCom.gameTrans.forward;
                         Vector3 vector2 = bestTarget.targetObject.BodyPartCom.GetWeakTrans(true).localScale;
-                        Vector3 point = new Vector3(position2.x + 3f * forward.x, position2.y + vector2.y / 4f, position2.z + 3f * forward.z);
+                        Vector3 point = new Vector3(position2.x + 3f * forward.x, position2.y + vector2.y / 3f, position2.z + 3f * forward.z);
                         bestTarget.weakPosition = position2;
                         bestTarget.point = point;
-                        bestTarget.position = new Vector3(position2.x, position2.y + vector2.y / 4f, position2.z);
+                        bestTarget.position = new Vector3(position2.x, position2.y + vector2.y / 3f, position2.z);
                         bestTarget.foot = bestTarget.targetObject.BodyPartCom.gameTrans.position;
                         bestTarget.forward = forward;
 
@@ -406,7 +406,7 @@ namespace GuGuMod.Mods.Aim
                         __result = bestTarget.foot;
                     }
                     else {
-                        __result = bestTarget.foot;
+                        __result = bestTarget.position;
                     }
 
                         return false;

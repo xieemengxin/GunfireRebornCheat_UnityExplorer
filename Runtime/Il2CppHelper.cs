@@ -17,7 +17,7 @@ namespace GuGuMod.Runtime
             catch (Exception ex)
             {
                 GuGuCore.LogWarning("Exception setting up Unity log listener, make sure Unity libraries have been unstripped!");
-                GuGuCore.Log(ex);
+                GuGuCore.LogWarning(ex);
             }
         }
 

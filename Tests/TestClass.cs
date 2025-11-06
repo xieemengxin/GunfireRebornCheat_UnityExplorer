@@ -82,7 +82,7 @@ namespace GuGuMod.Tests
         public int this[int index]
         {
             get => UnityEngine.Random.Range(0, int.MaxValue);
-            set => GuGuCore.Log(index);
+            set => GuGuCore.LogWarning(index);
         }
 
         // Test methods
@@ -104,7 +104,7 @@ namespace GuGuMod.Tests
 
         public static void TestComponent<T>() where T : Component
         {
-            GuGuCore.Log($"Test3 {typeof(T).FullName}");
+            GuGuCore.LogWarning($"Test3 {typeof(T).FullName}");
         }
 
         public static void TestArgumentParse(string _string,
@@ -117,17 +117,17 @@ namespace GuGuMod.Tests
                                              Type type,
                                              GameObject go)
         {
-            GuGuCore.Log($"_string: {_string}, integer: {integer}, color: {color}, flags: {flags}, " +
+            GuGuCore.LogWarning($"_string: {_string}, integer: {integer}, color: {color}, flags: {flags}, " +
                 $"vector: {vector}, quaternion: {quaternion}, obj: {obj?.ToString() ?? "null"}," +
                 $"type: {type?.FullName ?? "null"}, go: {go}");
         }
 
         private static void Init_Mono()
         {
-            GuGuCore.Log($"1: Basic list");
+            GuGuCore.LogWarning($"1: Basic list");
             ListOfInts = new List<object> { 1, 2, 3, 4, 5 };
 
-            GuGuCore.Log($"2: Nested list");
+            GuGuCore.LogWarning($"2: Nested list");
             NestedList = new List<List<List<string>>>
             {
                 new List<List<string>> {
@@ -140,7 +140,7 @@ namespace GuGuMod.Tests
                 }
             };
 
-            GuGuCore.Log($"3: Dictionary");
+            GuGuCore.LogWarning($"3: Dictionary");
             MixedDictionary = new Dictionary<object, object>
             {
                 { 1, 2 },
@@ -152,14 +152,14 @@ namespace GuGuMod.Tests
                 { "subdict", new Dictionary<object,object> { { "key", "value" } } }
             };
 
-            GuGuCore.Log($"4: Hashtable");
+            GuGuCore.LogWarning($"4: Hashtable");
             Hashtable = new Hashtable { { "One", 1 }, { "Two", 2 } };
 
-            GuGuCore.Log($"5: Big list");
+            GuGuCore.LogWarning($"5: Big list");
             for (int i = 0; i < ABigList.Capacity; i++)
                 ABigList.Add((short)UnityEngine.Random.Range(0, short.MaxValue));
 
-            GuGuCore.Log("Finished TestClass Init_Mono");
+            GuGuCore.LogWarning("Finished TestClass Init_Mono");
         }
 
         #endregion
@@ -189,51 +189,51 @@ namespace GuGuMod.Tests
 
         private static void Init_IL2CPP()
         {
-            GuGuCore.Log("IL2CPP 0: Non-generic array");
+            GuGuCore.LogWarning("IL2CPP 0: Non-generic array");
             IL2CPP_NonGenericArray = new Il2CppStructArray<int>(5).TryCast<Il2CppSystem.Array>();
 
-            GuGuCore.Log($"IL2CPP 1: Il2Cpp Dictionary<string, string>");
+            GuGuCore.LogWarning($"IL2CPP 1: Il2Cpp Dictionary<string, string>");
             IL2CPP_Dict = new Il2CppSystem.Collections.Generic.Dictionary<string, string>();
             IL2CPP_Dict.Add("key1", "value1");
             IL2CPP_Dict.Add("key2", "value2");
             IL2CPP_Dict.Add("key3", "value3");
 
-            GuGuCore.Log($"IL2CPP 6: Il2Cpp HashSet of strings");
+            GuGuCore.LogWarning($"IL2CPP 6: Il2Cpp HashSet of strings");
             IL2CPP_HashSet = new Il2CppSystem.Collections.Generic.HashSet<string>();
             IL2CPP_HashSet.Add("one");
             IL2CPP_HashSet.Add("two");
 
-            GuGuCore.Log($"IL2CPP 2: Il2Cpp Hashtable");
+            GuGuCore.LogWarning($"IL2CPP 2: Il2Cpp Hashtable");
             IL2CPP_HashTable = new Il2CppSystem.Collections.Hashtable();
             IL2CPP_HashTable.Add("key1", "value1");
             IL2CPP_HashTable.Add("key2", "value2");
             IL2CPP_HashTable.Add("key3", "value3");
 
-            GuGuCore.Log($"IL2CPP 3: Il2Cpp IDictionary");
+            GuGuCore.LogWarning($"IL2CPP 3: Il2Cpp IDictionary");
             Il2CppSystem.Collections.Generic.Dictionary<string, string> dict2 = new Il2CppSystem.Collections.Generic.Dictionary<string, string>();
             dict2.Add("key1", "value1");
             IL2CPP_IDict = dict2.TryCast<Il2CppSystem.Collections.IDictionary>();
 
-            GuGuCore.Log($"IL2CPP 4: Il2Cpp List of Il2Cpp Object");
+            GuGuCore.LogWarning($"IL2CPP 4: Il2Cpp List of Il2Cpp Object");
             Il2CppSystem.Collections.Generic.List<Il2CppSystem.Object> list = new Il2CppSystem.Collections.Generic.List<Il2CppSystem.Object>(5);
             list.Add("one");
             list.Add("two");
             IL2CPP_IList = list.TryCast<Il2CppSystem.Collections.IList>();
 
-            GuGuCore.Log($"IL2CPP 5: Il2Cpp List of strings");
+            GuGuCore.LogWarning($"IL2CPP 5: Il2Cpp List of strings");
             IL2CPP_ListString = new Il2CppSystem.Collections.Generic.List<string>();
             IL2CPP_ListString.Add("hello,");
             IL2CPP_ListString.Add("world!");
 
 
-            GuGuCore.Log($"IL2CPP 7: Dictionary of Il2Cpp String and Il2Cpp Object");
+            GuGuCore.LogWarning($"IL2CPP 7: Dictionary of Il2Cpp String and Il2Cpp Object");
             IL2CPP_BoxedDict = new();
             IL2CPP_BoxedDict[(Il2CppSystem.String)"one"] = new Il2CppSystem.Int32 { m_value = 1 }.BoxIl2CppObject();
             IL2CPP_BoxedDict[(Il2CppSystem.String)"two"] = new Il2CppSystem.Int32 { m_value = 2 }.BoxIl2CppObject();
             IL2CPP_BoxedDict[(Il2CppSystem.String)"three"] = new Il2CppSystem.Int32 { m_value = 3 }.BoxIl2CppObject();
             IL2CPP_BoxedDict[(Il2CppSystem.String)"four"] = new Il2CppSystem.Int32 { m_value = 4 }.BoxIl2CppObject();
 
-            GuGuCore.Log($"IL2CPP 8: List of boxed Il2Cpp Objects");
+            GuGuCore.LogWarning($"IL2CPP 8: List of boxed Il2Cpp Objects");
             IL2CPP_listOfBoxedObjects = new List<Il2CppSystem.Object>();
             IL2CPP_listOfBoxedObjects.Add((Il2CppSystem.String)"boxedString");
             IL2CPP_listOfBoxedObjects.Add(new Il2CppSystem.Int32 { m_value = 5 }.BoxIl2CppObject());
@@ -257,7 +257,7 @@ namespace GuGuMod.Tests
                 GuGuCore.LogWarning($"Boxed enum test fail: {ex}");
             }
 
-            GuGuCore.Log($"IL2CPP 9: Il2Cpp struct array of ints");
+            GuGuCore.LogWarning($"IL2CPP 9: Il2Cpp struct array of ints");
             IL2CPP_structArray = new Il2CppStructArray<int>(5);
             IL2CPP_structArray[0] = 0;
             IL2CPP_structArray[1] = 1;
@@ -265,20 +265,20 @@ namespace GuGuMod.Tests
             IL2CPP_structArray[3] = 3;
             IL2CPP_structArray[4] = 4;
 
-            GuGuCore.Log($"IL2CPP 10: Il2Cpp reference array of boxed objects");
+            GuGuCore.LogWarning($"IL2CPP 10: Il2Cpp reference array of boxed objects");
             IL2CPP_ReferenceArray = new Il2CppReferenceArray<Il2CppSystem.Object>(3);
             IL2CPP_ReferenceArray[0] = new Il2CppSystem.Int32 { m_value = 5 }.BoxIl2CppObject();
             IL2CPP_ReferenceArray[1] = null;
             IL2CPP_ReferenceArray[2] = (Il2CppSystem.String)"whats up";
 
-            GuGuCore.Log($"IL2CPP 11: Misc il2cpp members");
+            GuGuCore.LogWarning($"IL2CPP 11: Misc il2cpp members");
             IL2CPP_BoxedInt = new Il2CppSystem.Int32() { m_value = 5 }.BoxIl2CppObject();
             IL2CPP_Int = new Il2CppSystem.Int32 { m_value = 420 };
             IL2CPP_Decimal = new Il2CppSystem.Decimal(1f);
             IL2CPP_DecimalBoxed = new Il2CppSystem.Decimal(1f).BoxIl2CppObject();
             IL2CPP_Vector3Boxed = Vector3.down.BoxIl2CppObject();
 
-            GuGuCore.Log($"Finished Init_Il2Cpp");
+            GuGuCore.LogWarning($"Finished Init_Il2Cpp");
         }
 
 #endif

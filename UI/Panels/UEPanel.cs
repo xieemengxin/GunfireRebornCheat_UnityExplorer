@@ -174,7 +174,7 @@ namespace GuGuMod.UI.Panels
             }
             catch (Exception ex)
             {
-                GuGuCore.Log($"Exception loading panel save data: {ex}");
+                GuGuCore.LogWarning($"Exception loading panel save data: {ex}");
                 SetDefaultSizeAndPosition();
             }
 

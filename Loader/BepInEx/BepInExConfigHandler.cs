@@ -38,7 +38,7 @@ namespace GuGuMod.Loader.BIE
             if (Config.TryGetEntry(CTG_NAME, element.Name, out ConfigEntry<T> configEntry))
                 configEntry.Value = value;
             else
-                GuGuCore.Log("Could not get config entry '" + element.Name + "'");
+                GuGuCore.LogWarning("Could not get config entry '" + element.Name + "'");
         }
 
         public override void LoadConfig()
