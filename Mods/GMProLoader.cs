@@ -7,11 +7,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.IO;
 using static ak.wwise.core;
+using System.ComponentModel;
 
 namespace GuGuMod.Mods
 {
     class GMProLoader
     {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern IntPtr LoadLibraryEx(string lpFileName, IntPtr hFile, uint dwFlags);
+
+        const uint LOAD_WITH_ALTERED_SEARCH_PATH = 0x00000008;
+
         [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         public static extern IntPtr LoadLibrary(string dllPath);
 
@@ -21,6 +27,11 @@ namespace GuGuMod.Mods
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern bool FreeLibrary(IntPtr hModule);
 
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool SetDllDirectory(string lpPathName);
+
+        [DllImport("kernel32.dll")]
+        static extern uint GetLastError();
 
         // 1. SetUIVisibility: void (BOOL show)
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -60,13 +71,55 @@ namespace GuGuMod.Mods
             return true;
         }
 
-        private static IntPtr LoadDll() {
+        private static IntPtr LoadDll()
+        {
             GuGuCore.LogWarning("使用 LoadLibrary 方式加载 GMPro (DLL内部会Hook避免检测)...");
-            IntPtr hModule = LoadLibrary(GMProDllPath);
-            if (hModule == IntPtr.Zero) {
-                GuGuCore.LogError("GMPro 注入失败");
+
+            // 首先检查文件是否存在
+            if (!File.Exists(GMProDllPath))
+            {
+                GuGuCore.LogError($"DLL 文件不存在: {GMProDllPath}");
                 return IntPtr.Zero;
             }
+
+            // 获取完整路径
+            string fullPath = Path.GetFullPath(GMProDllPath);
+            GuGuCore.LogWarning($"尝试加载 DLL: {fullPath}");
+
+            // 设置 DLL 目录（用于解决依赖问题）
+            string dllDirectory = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrEmpty(dllDirectory))
+            {
+                SetDllDirectory(dllDirectory);
+            }
+
+            // 调用 LoadLibrary 并立即获取错误
+           IntPtr hModule = LoadLibraryEx(fullPath, IntPtr.Zero, LOAD_WITH_ALTERED_SEARCH_PATH);
+
+            int lastError = Marshal.GetLastWin32Error(); // 必须立即获取！
+
+            if (hModule == IntPtr.Zero)
+            {
+                string errorMessage = new Win32Exception(lastError).Message;
+                GuGuCore.LogError($"GMPro 注入失败");
+                GuGuCore.LogError($"  错误代码: {lastError} (0x{lastError:X})");
+                GuGuCore.LogError($"  错误信息: {errorMessage}");
+                GuGuCore.LogError($"  DLL 路径: {fullPath}");
+                GuGuCore.LogError($"  进程架构: {(Environment.Is64BitProcess ? "x64" : "x86")}");
+
+                // 如果错误代码仍然是 0，尝试其他诊断方法
+                if (lastError == 0)
+                {
+                    GuGuCore.LogError("未能获取有效的错误代码，可能原因：");
+                    GuGuCore.LogError("  1. DLL 架构不匹配（32/64位）");
+                    GuGuCore.LogError("  2. DLL 依赖项缺失");
+                    GuGuCore.LogError("  3. DLL 的 DllMain 返回了 FALSE");
+                    GuGuCore.LogError("  4. DLL 文件损坏或不是有效的 PE 文件");
+                }
+
+                return IntPtr.Zero;
+            }
+
             GuGuCore.LogWarning($"GMPro 成功加载到 0x{hModule.ToInt64():X}");
             return hModule;
         }
