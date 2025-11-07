@@ -73,7 +73,7 @@ namespace GuGuMod.Mods
                 }
 
                 //注入GMPro
-                if (isSteam && GMProLoader.LoadGMPro(isSteam))
+                if (GMProLoader.LoadGMPro(isSteam))
                 {
                     gMProPanel.GMProInjected = true;
                     gMProPanel.injectedStatus.text = "已注入";
