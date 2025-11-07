@@ -62,8 +62,18 @@ namespace GuGuMod.Mods
 
                 // 自动注入GM
                 GMProPanel gMProPanel = UIManager.GetPanel<GMProPanel>(UIManager.Panels.GMPro);
+
+                bool isSteam = GMPro.GMPro.CheckSteamManagerExists();
+
+                if (!isSteam) {
+                    gMProPanel.GMProInjected = true;
+                    gMProPanel.injectedStatus.text = "只支持Steam";
+                    gMProPanel.injectedStatus.color = Color.green;
+                    GuGuCore.LogWarning("GMPro  只支持Steam");
+                }
+
                 //注入GMPro
-                if (GMPro.GMPro.CheckSteamManagerExists() && GMProLoader.LoadGMPro())
+                if (isSteam && GMProLoader.LoadGMPro(isSteam))
                 {
                     gMProPanel.GMProInjected = true;
                     gMProPanel.injectedStatus.text = "已注入";
