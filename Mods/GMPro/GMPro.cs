@@ -49,7 +49,7 @@ namespace GuGuMod.Mods.GMPro
         }
 
         // 检查类型是否存在
-        private bool CheckSteamManagerExists()
+        public static bool CheckSteamManagerExists()
         {
             try
             {

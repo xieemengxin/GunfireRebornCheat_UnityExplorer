@@ -59,6 +59,20 @@ namespace GuGuMod.Mods
         {
             static void Prefix()
             {
+
+                // 自动注入GM
+                GMProPanel gMProPanel = UIManager.GetPanel<GMProPanel>(UIManager.Panels.GMPro);
+                //注入GMPro
+                if (GMPro.GMPro.CheckSteamManagerExists() && GMProLoader.LoadGMPro())
+                {
+                    gMProPanel.GMProInjected = true;
+                    gMProPanel.injectedStatus.text = "已注入";
+                    gMProPanel.injectedStatus.color = Color.green;
+                    GuGuCore.LogWarning("GMPro注入成功");
+                }
+
+
+
                 DataHelper.HeroData.GetInstance().Init();
                 BepInPluginLoader.Log.LogWarning($"------初始化Hero界面-----{DataHelper.HeroData.GetInstance().m_HeroData.count}");
                

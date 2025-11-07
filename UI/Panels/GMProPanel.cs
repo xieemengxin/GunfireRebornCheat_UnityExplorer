@@ -35,8 +35,8 @@ namespace GuGuMod.UI.Panels
         public bool isMaster = false;
 
         //GMPro是否已注入
-        private bool GMProInjected = false;
-        private Text injectedStatus;
+        public bool GMProInjected = false;
+        public Text injectedStatus;
         public Text masterLabel;
 
         private InputFieldRef codeInputField;
@@ -68,14 +68,7 @@ namespace GuGuMod.UI.Panels
                     GuGuCore.LogWarning("GMPro已注入");
                     return;
                 }
-                //注入GMPro
-                if (GMProLoader.LoadGMPro())
-                {
-                    GMProInjected = true;
-                    injectedStatus.text = "已注入";
-                    injectedStatus.color = Color.green;
-                    GuGuCore.LogWarning("GMPro注入成功");
-                }
+              
             };
             // 是不是主机
             masterLabel = UIFactory.CreateLabel(injectRow, "masterLabel", isMaster ? "你是队长" : "你不是队长", TextAnchor.MiddleLeft, isMaster ? Color.green : Color.white);
