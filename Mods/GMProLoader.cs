@@ -58,13 +58,15 @@ namespace GuGuMod.Mods
         public static bool LoadGMPro(bool isSteam) {
             GMProDllPath = Path.Combine(Directory.GetCurrentDirectory(), "BepInEx", "GMPro", "GMPro.dll");
             GuGuCore.LogWarning($"GMPro 路径{GMProDllPath}");
-            hModule =  LoadDll();
-            if (hModule == IntPtr.Zero) {
+            hModule = LoadDll();
+            if (hModule == IntPtr.Zero)
+            {
                 return false;
             }
-            Thread.Sleep(3000);
-            if (!isSteam || !InitGMpro(hModule)) { 
+        //    Thread.Sleep(1000);
 
+            if (!isSteam || !InitGMpro(hModule))
+            {
                 return false;
             }
 

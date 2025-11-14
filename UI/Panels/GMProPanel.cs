@@ -68,7 +68,26 @@ namespace GuGuMod.UI.Panels
                     GuGuCore.LogWarning("GMPro已注入");
                     return;
                 }
-              
+                //else {
+                //    bool isSteam = GMPro.CheckSteamManagerExists();
+
+                //    if (!isSteam)
+                //    {
+                //        GMProInjected = true;
+                //        injectedStatus.text = "只支持Steam";
+                //       injectedStatus.color = Color.green;
+                //        GuGuCore.LogWarning("GMPro  只支持Steam");
+                //    }
+
+                //    if (GMProLoader.LoadGMPro(isSteam))
+                //    {
+                //       GMProInjected = true;
+                //       injectedStatus.text = "已注入";
+                //       injectedStatus.color = Color.green;
+                //        GuGuCore.LogWarning("GMPro注入成功");
+                //    }
+                //}
+
             };
             // 是不是主机
             masterLabel = UIFactory.CreateLabel(injectRow, "masterLabel", isMaster ? "你是队长" : "你不是队长", TextAnchor.MiddleLeft, isMaster ? Color.green : Color.white);
