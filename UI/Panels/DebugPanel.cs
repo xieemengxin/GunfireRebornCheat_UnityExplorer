@@ -311,7 +311,7 @@ namespace GuGuMod.UI.Panels
                 Debug.dumpSeasonTask();
             };
 
-            ButtonRef dumpWeaponSkins = UIFactory.CreateButton(buttonRow12, "dumpWeaponSkins", "武器皮肤数据");
+            ButtonRef dumpWeaponSkins = UIFactory.CreateButton(buttonRow12, "dump武器皮肤", "武器皮肤数据");
             UIFactory.SetLayoutElement(dumpWeaponSkins.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpWeaponSkins.OnClick += () =>
             {
@@ -337,6 +337,35 @@ namespace GuGuMod.UI.Panels
             dumpUnlockData.OnClick += () =>
             {
                 Debug.dumpUnlock();
+            };
+
+
+            ButtonRef dumpStandByAction = UIFactory.CreateButton(buttonRow13, "候场动作", "候场动作");
+            UIFactory.SetLayoutElement(dumpStandByAction.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpStandByAction.OnClick += () =>
+            {
+                Debug.dumpStandByAction();
+            };
+
+            ButtonRef dumpEmotion = UIFactory.CreateButton(buttonRow13, "表情", "表情");
+            UIFactory.SetLayoutElement(dumpEmotion.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpEmotion.OnClick += () =>
+            {
+                Debug.dumpEmotion();
+            };
+
+            ButtonRef dumpFrameData = UIFactory.CreateButton(buttonRow13, "边框", "边框");
+            UIFactory.SetLayoutElement(dumpFrameData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpFrameData.OnClick += () =>
+            {
+                Debug.dumpFrameData();
+            };
+
+            ButtonRef dumpSeasonShop = UIFactory.CreateButton(buttonRow13, "dumpSeasonShop", "赛季商店");
+            UIFactory.SetLayoutElement(dumpSeasonShop.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpSeasonShop.OnClick += () =>
+            {
+                Debug.dumpSeasonShop();
             };
         }
     }

@@ -754,7 +754,7 @@ namespace GuGuMod.Mods.Debug
 
         internal static void dumpWeaponSkins()
         {
-            string filePath = Path.Combine(dumpPath, "WeaponSkin.json");
+            string filePath = Path.Combine(dumpPath, "武器皮肤.json");
             using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
             {
                 writer.Write(JsonConvert.SerializeObject(DataHelper.WeaponSkinData.instance.m_WeaponSkinDataDict, Formatting.Indented));
@@ -763,6 +763,49 @@ namespace GuGuMod.Mods.Debug
 
         }
 
+        internal static void dumpStandByAction()
+        {
+            string filePath = Path.Combine(dumpPath, "候场动作.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.StandByActionData.instance.m_StandByActionDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
+
+        internal static void dumpEmotion()
+        {
+            string filePath = Path.Combine(dumpPath, "表情.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.EmoticonData.instance.m_EmoticonData, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
+
+        internal static void dumpFrameData()
+        {
+            string filePath = Path.Combine(dumpPath, "边框.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.FrameData.instance.m_FrameData, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
+
+        internal static void dumpSeasonShop()
+        {
+            string filePath = Path.Combine(dumpPath, "赛季商店.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.HallGoodsData.instance.m_SeasonGoodsData, Formatting.Indented));
+                writer.Flush();
+            }
+
+        }
 
         /**
          * 骰子相关
