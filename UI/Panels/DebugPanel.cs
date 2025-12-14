@@ -1,4 +1,5 @@
-﻿using GuGuMod.Mods.Debug;
+﻿using GuGuMod.Mods.configs;
+using GuGuMod.Mods.Debug;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,6 +29,20 @@ namespace GuGuMod.UI.Panels
 
         protected override void ConstructPanelContent()
         {
+            //第一行
+            GameObject buttonRow0 = UIFactory.CreateUIObject("buttonRow1", this.ContentRoot);
+            UIFactory.SetLayoutElement(buttonRow0, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow0, false, false, true, true, 5, 2, 2, 2, 2);
+
+            GameObject unityToggle = UIFactory.CreateToggle(buttonRow0, "DEBUGSwitch", out Toggle toggle, out Text toggleText);
+            UIFactory.SetLayoutElement(unityToggle, minHeight: 25, minWidth: 150, flexibleWidth: 650);
+            toggleText.text = "调试开关（别开）";
+            toggle.isOn = AttributeConfig.debugSwitch.Value;
+            AttributeConfig.debugSwitch.OnValueChanged += (bool val) => toggle.isOn = val;
+            toggle.onValueChanged.AddListener((bool val) => {
+                AttributeConfig.debugSwitch.Value = val;
+            });
+
             //第一行
             GameObject buttonRow1 = UIFactory.CreateUIObject("buttonRow1", this.ContentRoot);
             UIFactory.SetLayoutElement(buttonRow1, minHeight: 25, flexibleWidth: 9999);

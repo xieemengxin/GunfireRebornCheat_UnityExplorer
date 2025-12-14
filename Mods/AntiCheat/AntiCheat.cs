@@ -211,6 +211,15 @@ namespace GuGuMod.Mods.AntiCheat
             }
         }
 
+        [HarmonyPatch(typeof(lscheat), "LS2CAddRule")]
+        class lscheatEscapeLS2CAddRule
+        {
+            static bool Prefix(lscheat_LS2CAddRuleClass data)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- LS2CAddRule 截断 {GameObjectExpand.ToJson(data)}------");
+                return false;
+            }
+        }
 
 
         [HarmonyPatch(typeof(SFLoginManager), "ServerFunc")]
@@ -248,6 +257,39 @@ namespace GuGuMod.Mods.AntiCheat
             {
                 BepInPluginLoader.Log.LogWarning($"----- PushCheatInfo 截断 {_msg} ------");
                 return false;
+            }
+        }
+
+
+        // 导致卡顿的傻逼代码 
+        [HarmonyPatch(typeof(CodeShield), "SetCodeShieldActive")]
+        class LS2CCodeShieldHiJack
+        {
+            static bool Prefix(CodeShieldType codeShieldType, bool IsShield)
+            {
+                if (codeShieldType == CodeShieldType.GreyCtrl)
+                {
+                    return false;
+                }
+                else
+                {
+                    return true;
+                }
+            }
+        }
+        [HarmonyPatch(typeof(Duonet), "GetReceiveProtoInfo")]
+        class GetReceiveProtoInfoHiJack
+        {
+            static bool Prefix(uint protoNos, string linkname, ref DuonetData.ProtoInfo __result)
+            {
+                if (protoNos == 167)
+                {
+                    return false;
+                }
+                else
+                {
+                    return true;
+                }
             }
         }
     }

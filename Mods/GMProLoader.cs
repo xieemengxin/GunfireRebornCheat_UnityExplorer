@@ -51,9 +51,20 @@ namespace GuGuMod.Mods
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         public delegate void RemoteRunScriptDelegate([MarshalAs(UnmanagedType.LPStr)] string script);
 
+        // 5. FinalizeHiding: void () - 在所有GetProcAddress调用完成后调用，安装内存保护Hook并擦除PE头
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        public delegate void FinalizeHidingDelegate();
+
         private  static string GMProDllPath = Path.Combine(Directory.GetCurrentDirectory(), "BepInEx", "GMPro", "GMPro.dll");
 
         private static IntPtr hModule = IntPtr.Zero;
+
+        // 保存委托为全局变量（FinalizeHiding 后 PE 头被擦除，GetProcAddress 无法工作）
+        private static SetUIVisibilityDelegate _setUIVisibility = null;
+        private static GetUIVisibilityDelegate _getUIVisibility = null;
+        private static InitializeModDelegate _initializeMod = null;
+        private static RemoteRunScriptDelegate _remoteRunScript = null;
+        private static bool _isInitialized = false;
 
         public static bool LoadGMPro(bool isSteam) {
             GMProDllPath = Path.Combine(Directory.GetCurrentDirectory(), "BepInEx", "GMPro", "GMPro.dll");
@@ -131,11 +142,13 @@ namespace GuGuMod.Mods
         }
 
         private static bool InitGMpro(IntPtr hModule) {
+            // 获取所有需要的函数地址（必须在 FinalizeHiding 之前完成）
             IntPtr SetUIVisibilityPtr = GetGMProFunc("SetUIVisibility");
             IntPtr InitializeModPtr = GetGMProFunc("InitializeMod");
             IntPtr RemoteRunScriptPtr = GetGMProFunc("RemoteRunScript");
+            IntPtr FinalizeHidingPtr = GetGMProFunc("FinalizeHiding");
 
-            if (SetUIVisibilityPtr == IntPtr.Zero) { 
+            if (SetUIVisibilityPtr == IntPtr.Zero) {
                 GuGuCore.LogError("GMPro SetUIVisibility 函数未找到");
                 return false;
             }
@@ -149,41 +162,82 @@ namespace GuGuMod.Mods
                 GuGuCore.LogError("GMPro RemoteRunScript 函数未找到");
                 return false;
             }
+            if (FinalizeHidingPtr == IntPtr.Zero)
+            {
+                GuGuCore.LogWarning("GMPro FinalizeHiding 函数未找到（可选功能）");
+                // 不返回 false，因为这是可选功能
+            }
 
-            SetUIVisibilityDelegate setUIVisibility = Marshal.GetDelegateForFunctionPointer<SetUIVisibilityDelegate>(SetUIVisibilityPtr);
-            InitializeModDelegate initializeMod = Marshal.GetDelegateForFunctionPointer<InitializeModDelegate>(InitializeModPtr);
-            RemoteRunScriptDelegate remoteRunScript = Marshal.GetDelegateForFunctionPointer<RemoteRunScriptDelegate>(RemoteRunScriptPtr);
+            // 转换为委托并保存到全局变量（必须在 FinalizeHiding 之前完成）
+            _setUIVisibility = Marshal.GetDelegateForFunctionPointer<SetUIVisibilityDelegate>(SetUIVisibilityPtr);
+            _initializeMod = Marshal.GetDelegateForFunctionPointer<InitializeModDelegate>(InitializeModPtr);
+            _remoteRunScript = Marshal.GetDelegateForFunctionPointer<RemoteRunScriptDelegate>(RemoteRunScriptPtr);
+
+            FinalizeHidingDelegate finalizeHiding = FinalizeHidingPtr != IntPtr.Zero
+                ? Marshal.GetDelegateForFunctionPointer<FinalizeHidingDelegate>(FinalizeHidingPtr)
+                : null;
+
+            // 所有 GetProcAddress 调用完成，现在可以完成隐藏了
+            // 这会安装内存保护 Hook 并擦除 PE 头
+            // 注意：此后 GetProcAddress 将无法工作，必须使用已保存的委托
+            if (finalizeHiding != null)
+            {
+                GuGuCore.LogWarning("GMPro 正在完成模块隐藏...");
+                finalizeHiding();
+                GuGuCore.LogWarning("GMPro 模块隐藏完成");
+            }
 
             //隐藏UI执行
-            setUIVisibility(false);
+            _setUIVisibility(false);
             GuGuCore.LogWarning("GMPro 隐藏UI执行");
 
             //执行初始化
-            if (!initializeMod(hModule))
+            if (!_initializeMod(hModule))
             {
                 GuGuCore.LogError("GMPro 初始化失败");
                 return false;
             }
+
+            _isInitialized = true;
             GuGuCore.LogWarning("GMPro 加载成功");
             Thread.Sleep(3000);
-            //执行脚本
-            remoteRunScript("print(\"Lua Script Remote Execute Success\")");
+
+            //执行脚本测试
+            _remoteRunScript("print(\"Lua Script Remote Execute Success\")");
             GuGuCore.LogWarning("GMPro 运行测试通过");
             return true;
         }
 
+        /// <summary>
+        /// 执行远程脚本（使用初始化时保存的委托，无需 GetProcAddress）
+        /// </summary>
         public static void RemoteRunScript(string script) {
-            IntPtr RemoteRunScriptPtr = GetGMProFunc("RemoteRunScript");
-            if (RemoteRunScriptPtr == IntPtr.Zero)
+            if (!_isInitialized || _remoteRunScript == null)
             {
-                GuGuCore.LogError("GMPro RemoteRunScript 函数未找到");
-                return ;
+                GuGuCore.LogError("GMPro 未初始化，无法执行脚本");
+                return;
             }
 
-            RemoteRunScriptDelegate remoteRunScript = Marshal.GetDelegateForFunctionPointer<RemoteRunScriptDelegate>(RemoteRunScriptPtr);
-
-            remoteRunScript(script);
+            _remoteRunScript(script);
         }
+
+        /// <summary>
+        /// 设置UI可见性（使用初始化时保存的委托）
+        /// </summary>
+        public static void SetUIVisibility(bool show) {
+            if (!_isInitialized || _setUIVisibility == null)
+            {
+                GuGuCore.LogError("GMPro 未初始化");
+                return;
+            }
+
+            _setUIVisibility(show);
+        }
+
+        /// <summary>
+        /// 检查 GMPro 是否已初始化
+        /// </summary>
+        public static bool IsInitialized => _isInitialized;
 
         public static bool UnloadGMPro() {
             if (hModule == IntPtr.Zero) {
@@ -195,6 +249,12 @@ namespace GuGuMod.Mods
 
             if (result) {
                 hModule = IntPtr.Zero;
+                // 清理保存的委托
+                _setUIVisibility = null;
+                _getUIVisibility = null;
+                _initializeMod = null;
+                _remoteRunScript = null;
+                _isInitialized = false;
             }
 
             return result;

@@ -36,6 +36,7 @@ namespace GuGuMod.Mods.configs
 
         public static ConfigElement<float> moveSpeedRatio;
 
+        public static ConfigElement<bool> debugSwitch;
         public static void CreateConfigElements() {
             infiniteAmmo = new("无限子弹",
                 "无限子弹",
@@ -76,6 +77,10 @@ namespace GuGuMod.Mods.configs
 
 
             moveSpeedRatio = new("移速倍率", "移速倍率", 2f);
+
+
+
+            debugSwitch = new("调试开关", "调试开关", false);
         }
 
     }

@@ -58,7 +58,7 @@ namespace GuGuMod.Mods.Heros
                 }
 
                 //璃
-                if (HeroConfig.liUp.Value && (bid == 13534 || bid == 13529 || bid == 13528 || bid == 13527))
+                if (HeroConfig.liUp.Value && (bid == 13528 ))
                 {
                     __result = true;
                     return false;
@@ -99,7 +99,7 @@ namespace GuGuMod.Mods.Heros
                     return false;
                 }
 
-               if (HeroConfig.liUp.Value && ((sid >= 3101 && sid <= 3113) || (sid >= 3115 && sid <= 3120) || (sid >= 5022 && sid <= 5024) || (sid >= 5423 && sid <= 5424)))
+                if (HeroConfig.liUp.Value && ((sid >= 3101 && sid <= 3112) || (sid >= 5022 && sid <= 5024) || (sid >= 5423 && sid <= 5424)))
                 {
                     __result = true;
                     return false;
@@ -235,7 +235,8 @@ namespace GuGuMod.Mods.Heros
                     return false;
                 }
                 // 不能直接修改升级天赋  
-                if (HeroConfig.liUp.Value && ((sid >= 3101 && sid <= 3120 && sid != 3115) || (sid >= 5022 && sid <= 5024) || (sid >= 5423 && sid <= 5424))) {
+                if (HeroConfig.liUp.Value && ((sid >= 3101 && sid <= 3112) || (sid >= 5022 && sid <= 5024) || (sid >= 5423 && sid <= 5424)))
+                {
                     __result = maxLevel;
                     return false;
                 }
@@ -439,20 +440,20 @@ namespace GuGuMod.Mods.Heros
                 return true;
             }
         }
-        // 充能时间
-        [HarmonyPatch(typeof(ChargeCartoon), "EnableCtrl")]
-        public class ChargeCartoonHook
-        {
-            public static bool Prefix(CSkillBase skill, int intervalTime, int maxChargeLevel, int perBulletCost, bool autoEnd, bool advanceEnd, UnityEngine.Object effect = null, bool halfEnd = false, float offsetTime = 0f, bool breaktips = true, UnityEngine.Object scanEffect = null, float scanAngle = 0f, float scanDistance = 0f, float minEffectScale = 1f, int maxScanNum = 0, int showEffectLevel = 0, int prepareTime = 0, bool hasLv0 = false, bool allowMaxChargeLowAmmo = false)
-            {
-                if (AttributeConfig.damintervalUp.Value)
-                {
-                    intervalTime = intervalTime / 100000;
-                }
+        //// 充能时间
+        //[HarmonyPatch(typeof(ChargeCartoon), "EnableCtrl")]
+        //public class ChargeCartoonHook
+        //{
+        //    public static bool Prefix(CSkillBase skill, int intervalTime, int maxChargeLevel, int perBulletCost, bool autoEnd, bool advanceEnd, UnityEngine.Object effect = null, bool halfEnd = false, float offsetTime = 0f, bool breaktips = true, UnityEngine.Object scanEffect = null, float scanAngle = 0f, float scanDistance = 0f, float minEffectScale = 1f, int maxScanNum = 0, int showEffectLevel = 0, int prepareTime = 0, bool hasLv0 = false, bool allowMaxChargeLowAmmo = false)
+        //    {
+        //        if (AttributeConfig.damintervalUp.Value)
+        //        {
+        //            intervalTime = intervalTime / 100000;
+        //        }
 
-                return true;
-            }
-        }
+        //        return true;
+        //    }
+        //}
 
 
         // 小鹿爆炸的范围
