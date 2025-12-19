@@ -1,9 +1,11 @@
 ﻿using DataHelper;
 using DYPublic.Duonet;
+using DYPublic.DYNet;
 using DYPublic.ZMPush;
 using Game;
 using GameWorkDllNS;
 using HarmonyLib;
+using Il2CppSystem;
 using NetFunc;
 using Newtonsoft.Json;
 using System;
@@ -88,7 +90,7 @@ namespace GuGuMod.Mods.AntiCheat
         [HarmonyPatch(typeof(GameWorkNew), "SetCheckCallback")]
         class GameWorkNewEscape
         {
-            static bool Prefix(Action<int, string> _EPAction, Action<string, int, int> _SCAction)
+            static bool Prefix(Il2CppSystem.Action<int, string> _EPAction, Il2CppSystem.Action<string, int, int> _SCAction)
             {
 
                 return false;
@@ -277,20 +279,75 @@ namespace GuGuMod.Mods.AntiCheat
                 }
             }
         }
-        [HarmonyPatch(typeof(Duonet), "GetReceiveProtoInfo")]
-        class GetReceiveProtoInfoHiJack
+        //[HarmonyPatch(typeof(Duonet), "GetReceiveProtoInfo")]
+        //class GetReceiveProtoInfoHiJack
+        //{
+        //    static bool Prefix(uint protoNos, string linkname, ref DuonetData.ProtoInfo __result)
+        //    {
+        //        if (protoNos == 167)
+        //        {
+        //            return false;
+        //        }
+        //        else
+        //        {
+        //            return true;
+        //        }
+        //    }
+        //}
+
+
+        //[HarmonyPatch]
+        //class DuoNetHiJack
+        //{
+        //    // 手动指定目标方法
+        //    static MethodBase TargetMethod()
+        //    {
+        //        // 获取泛型方法定义
+        //        var duonetType = typeof(DYPublic.Duonet.Duonet);
+        //        var genericMethod = duonetType.GetMethod("Receive",
+        //            BindingFlags.Public | BindingFlags.Static,
+        //            null,
+        //            new System.Type[] { typeof(int), typeof(string), System.Type.MakeGenericMethodParameter(0) },
+        //            null);
+
+        //        // 构造具体的泛型实例 Receive<basenet>
+        //        return genericMethod.MakeGenericMethod(typeof(basenet));
+        //    }
+
+        //    public static void Postfix(int cmd, string linkname, basenet netobj)
+        //    {
+        //        BepInPluginLoader.Log.LogWarning("[清除大便]");
+        //        GameManager.Instance.startgame = false;
+               
+        //    }
+        //}
+
+
+        [HarmonyPatch(typeof(ZMInfoPush), "Initinfo")]
+        class ZMPushHijack
         {
-            static bool Prefix(uint protoNos, string linkname, ref DuonetData.ProtoInfo __result)
+            public static bool Prefix(string _msg)
             {
-                if (protoNos == 167)
+                if (_msg != null && _msg.Contains("busy"))
                 {
+                    BepInPluginLoader.Log.LogWarning("【拒绝上报】");
                     return false;
                 }
-                else
-                {
-                    return true;
-                }
+
+                return true;
             }
         }
+
+        [HarmonyPatch(typeof(GameManager), "Update")]
+        class Fuck
+        {
+            public static bool Prefix(ref GameManager __instance)
+            {
+                __instance.startgame = false;
+
+                return true;
+            }
+        }
+
     }
 }
