@@ -16,6 +16,7 @@
     <Optimize>true</Optimize>
     <Configurations>BIE_Cpp_CoreCLR;</Configurations>
     <BaseOutputPath>G:\SteamLibrary\steamapps\common\Gunfire Reborn\BepInEx\plugins</BaseOutputPath>
+    <TargetFramework>net6.0-windows</TargetFramework>
   </PropertyGroup>
 
   <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
@@ -56,15 +57,37 @@
       <Private>True</Private>
     </Reference>
   </ItemGroup>
- 
-  <!-- Il2Cpp Interop -->
   <ItemGroup>
     <Reference Include="0Harmony">
       <HintPath>..\lib\net6\bepinex_gun\0Harmony.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="AsmResolver">
+      <HintPath>..\lib\net6\bepinex_gun\AsmResolver.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AsmResolver.DotNet">
+      <HintPath>..\lib\net6\bepinex_gun\AsmResolver.DotNet.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AsmResolver.PE">
+      <HintPath>..\lib\net6\bepinex_gun\AsmResolver.PE.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AsmResolver.PE.File">
+      <HintPath>..\lib\net6\bepinex_gun\AsmResolver.PE.File.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Assembly-CSharp">
       <HintPath>..\lib\net6\bepinex_gun\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AssetRipper.CIL">
+      <HintPath>..\lib\net6\bepinex_gun\AssetRipper.CIL.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AssetRipper.Primitives">
+      <HintPath>..\lib\net6\bepinex_gun\AssetRipper.Primitives.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="BepInEx.Core">
@@ -95,6 +118,34 @@
       <HintPath>..\lib\net6\bepinex_gun\Coffee.UIParticle.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Cpp2IL.Core">
+      <HintPath>..\lib\net6\bepinex_gun\Cpp2IL.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Disarm">
+      <HintPath>..\lib\net6\bepinex_gun\Disarm.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="DOTween">
+      <HintPath>..\lib\net6\bepinex_gun\DOTween.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="DOTweenPro">
+      <HintPath>..\lib\net6\bepinex_gun\DOTweenPro.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Gee.External.Capstone">
+      <HintPath>..\lib\net6\bepinex_gun\Gee.External.Capstone.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Iced">
+      <HintPath>..\lib\net6\bepinex_gun\Iced.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib">
+      <HintPath>..\lib\net6\bepinex_gun\ICSharpCode.SharpZipLib.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Il2CppI18N">
       <HintPath>..\lib\net6\bepinex_gun\Il2CppI18N.dll</HintPath>
       <Private>False</Private>
@@ -105,12 +156,19 @@
     </Reference>
     <Reference Include="Il2CppInterop.Common">
       <HintPath>..\lib\net6\bepinex_gun\Il2CppInterop.Common.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="Il2CppInterop.Generator">
       <HintPath>..\lib\net6\bepinex_gun\Il2CppInterop.Generator.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.HarmonySupport">
+      <HintPath>..\lib\net6\bepinex_gun\Il2CppInterop.HarmonySupport.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="Il2CppInterop.Runtime">
       <HintPath>..\lib\net6\bepinex_gun\Il2CppInterop.Runtime.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="Il2CppMono.Security">
       <HintPath>..\lib\net6\bepinex_gun\Il2CppMono.Security.dll</HintPath>
@@ -176,12 +234,76 @@
       <HintPath>..\lib\net6\bepinex_gun\MimeKit.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Mono.Cecil">
+      <HintPath>..\lib\net6\bepinex_gun\Mono.Cecil.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil.Mdb">
+      <HintPath>..\lib\net6\bepinex_gun\Mono.Cecil.Mdb.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil.Pdb">
+      <HintPath>..\lib\net6\bepinex_gun\Mono.Cecil.Pdb.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil.Rocks">
+      <HintPath>..\lib\net6\bepinex_gun\Mono.Cecil.Rocks.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MonoMod.RuntimeDetour">
+      <HintPath>..\lib\net6\bepinex_gun\MonoMod.RuntimeDetour.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MonoMod.Utils">
+      <HintPath>..\lib\net6\bepinex_gun\MonoMod.Utils.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\lib\net6\bepinex_gun\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="NPinyin">
       <HintPath>..\lib\net6\bepinex_gun\NPinyin.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ProBuilderCore-Unity5">
+      <HintPath>..\lib\net6\bepinex_gun\ProBuilderCore-Unity5.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ProBuilderMeshOps-Unity5">
+      <HintPath>..\lib\net6\bepinex_gun\ProBuilderMeshOps-Unity5.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SemanticVersioning">
+      <HintPath>..\lib\net6\bepinex_gun\SemanticVersioning.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sirenix.OdinInspector.Attributes">
+      <HintPath>..\lib\net6\bepinex_gun\Sirenix.OdinInspector.Attributes.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sirenix.Serialization">
+      <HintPath>..\lib\net6\bepinex_gun\Sirenix.Serialization.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sirenix.Serialization.AOTGenerated">
+      <HintPath>..\lib\net6\bepinex_gun\Sirenix.Serialization.AOTGenerated.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sirenix.Serialization.Config">
+      <HintPath>..\lib\net6\bepinex_gun\Sirenix.Serialization.Config.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sirenix.Utilities">
+      <HintPath>..\lib\net6\bepinex_gun\Sirenix.Utilities.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="StableNameDotNet">
+      <HintPath>..\lib\net6\bepinex_gun\StableNameDotNet.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Tomlet">
+      <HintPath>..\lib\net6\bepinex_gun\Tomlet.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.Postprocessing.Runtime">
@@ -278,6 +400,10 @@
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
       <HintPath>..\lib\net6\bepinex_gun\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputModule">
+      <HintPath>..\lib\net6\bepinex_gun\UnityEngine.InputModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine.JSONSerializeModule">
@@ -450,9 +576,14 @@
     </Reference>
     <Reference Include="UniverseLib.BIE.IL2CPP.Interop">
       <HintPath>..\lib\net6\bepinex_gun\UniverseLib.BIE.IL2CPP.Interop.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="WasmDisassembler">
       <HintPath>..\lib\net6\bepinex_gun\WasmDisassembler.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Whinarn.UnityMeshSimplifier.Runtime">
+      <HintPath>..\lib\net6\bepinex_gun\Whinarn.UnityMeshSimplifier.Runtime.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="XLog">
@@ -460,4 +591,6 @@
       <Private>False</Private>
     </Reference>
   </ItemGroup>
+ 
+  <!-- Il2Cpp Interop -->
 </Project>

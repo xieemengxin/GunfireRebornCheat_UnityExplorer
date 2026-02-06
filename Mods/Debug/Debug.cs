@@ -769,6 +769,35 @@ namespace GuGuMod.Mods.Debug
             }
         }
 
+
+        /**
+        *S7 符石相关
+        * */
+        internal static void dumpS7_stone()
+        {
+            string filePath = Path.Combine(dumpPath, "S7_StoneAbilityData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                DataHelper.S7AbilityData.GetInstance().Init();
+                writer.Write(JsonConvert.SerializeObject(DataHelper.S7AbilityData.GetInstance().S7AbilityDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "S7_StoneCrystalData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.S7CrystalData.GetInstance().S7CrystalDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "S7_ModuleData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.S7ModuleData.GetInstance().S7ModuleDict, Formatting.Indented));
+                writer.Flush();
+            }
+        }
+
         /*
          禁止检查
          */

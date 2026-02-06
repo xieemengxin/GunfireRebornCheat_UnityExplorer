@@ -130,7 +130,7 @@ namespace GuGuMod.Mods.Heros
 
 
         [HarmonyPatch(typeof(FlawManager), "Update")]
-        public class flawsize
+        public class Flawsize
         {
 
             public static void Postfix(FlawManager __instance)

@@ -274,6 +274,14 @@ namespace GuGuMod.UI.Panels
                 Debug.dumpDice();
             };
 
+            ButtonRef dumpStone = UIFactory.CreateButton(buttonRow9, "dumpStone", "Dump S7 Stone");
+            UIFactory.SetLayoutElement(dumpStone.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
+            dumpStone.OnClick += () =>
+            {
+                Debug.dumpS7_stone();
+            };
+
+
             ButtonRef dumpEnhace = UIFactory.CreateButton(buttonRow9, "dumpEnhace", "Dump Enhace");
             UIFactory.SetLayoutElement(dumpEnhace.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpEnhace.OnClick += () =>

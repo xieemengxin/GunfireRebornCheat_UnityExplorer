@@ -75,19 +75,7 @@ namespace GuGuMod.Mods.Heros
             }
         }
 
-        [HarmonyPatch(typeof(PCServantProp_logic), "CheckTalent")]
-        public class ServantTalentUp1
-        {
-            public static bool Prefix(ref bool __result)
-            {
-                if (HeroConfig.xiaoJiu_Missel_nocd.Value)
-                {
-                    __result = true;
-                    return false;
-                }
-                return true;
-            }
-        }
+      
 
         [HarmonyPatch(typeof(ASMissileThrow), "UpdateInfo")]
         public class ASMissileThrowUpdateInfo

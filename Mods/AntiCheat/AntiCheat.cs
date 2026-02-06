@@ -1,7 +1,10 @@
 ﻿using DataHelper;
+using DYPublic;
 using DYPublic.Duonet;
 using DYPublic.DYNet;
+using DYPublic.Supportmgr;
 using DYPublic.ZMPush;
+using EPUnity64Lib;
 using Game;
 using GameWorkDllNS;
 using HarmonyLib;
@@ -21,53 +24,11 @@ namespace GuGuMod.Mods.AntiCheat
 
 
 
-        [HarmonyPatch(typeof(SecurityManager), "InitNew")]
-        class SecurityInitEscape
-        {
-            static void Postfix()
-            {
-                BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
-
-            }
-        }
-
-        [HarmonyPatch(typeof(SecurityManager), "EPStableCB")]
-        class EPStableCBEscape
-        {
-            static bool Prefix(int _code, string _msg)
-            {
-                BepInPluginLoader.Log.LogWarning($" code {_code} -- message {_msg}");
-                return false;
-            }
-        }
-
-        [HarmonyPatch(typeof(SecurityManager), "IsImmortal")]
-        class SecurityInitEscape1
-        {
-            static void Postfix(ref bool __result)
-            {
-                BepInPluginLoader.Log.LogWarning($"-----IsImmortal 截断------");
-                __result = false;
-            }
-        }
-
-
-        [HarmonyPatch(typeof(ScanruleData), "GetAllScanrule")]
-        class ScanruleDataEscape
-        {
-            static void Postfix(ref Il2CppSystem.Collections.Generic.List<scanruleclass> __result)
-            {
-                if (__result != null) {
-                    __result.Clear();
-                }
-                BepInPluginLoader.Log.LogWarning($"-----SecurityManager 关闭------");
-            }
-        }
 
         [HarmonyPatch(typeof(s2cnetwar), "C2GSImmortalFunc")]
         class C2GSImmortalFuncEscape
         {
-            static bool Prefix(int iImmortal)
+            public static bool Prefix(ref int iImmortal)
             {
                 BepInPluginLoader.Log.LogWarning($"-----C2GSImmortalFunc 上报作弊，已截断------");
                 iImmortal = 0;
@@ -78,158 +39,19 @@ namespace GuGuMod.Mods.AntiCheat
         [HarmonyPatch(typeof(SecurityManager), "ClientRecord")]
         class ClientRecordEscape
         {
-            static bool Prefix( string log)
+            public static bool Prefix(string log)
             {
                 BepInPluginLoader.Log.LogWarning($"-----ClientRecord 记录作弊，{log} 已截断------");
-                return true;
-            }
-        }
-
-
-
-        [HarmonyPatch(typeof(GameWorkNew), "SetCheckCallback")]
-        class GameWorkNewEscape
-        {
-            static bool Prefix(Il2CppSystem.Action<int, string> _EPAction, Il2CppSystem.Action<string, int, int> _SCAction)
-            {
-
                 return false;
             }
         }
-
-        [HarmonyPatch(typeof(GameWorkNew), "Init")]
-        class GameWorkNewInit
+        [HarmonyPatch(typeof(SFLoginManager), "ClientFuncRecord")]
+        class SFLoginManagerEscapeClientFuncRecord
         {
-            static bool Prefix(ref bool __result)
+            public static bool Prefix(string log)
             {
-                __result = true;
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(GameWorkNew), "Update")]
-        class GameWorkNewUpdate
-        {
-            static bool Prefix()
-            {
-              //  BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  Update 截断------");
-                return false;
-            }
-        }
+                BepInPluginLoader.Log.LogWarning($"----- ClientFuncRecord    {log} 截断------");
 
-        [HarmonyPatch(typeof(GameWorkNew), "OnEPStableCB")]
-        class GameWorkNewOnEPStableCB
-        {
-            static bool Prefix(int _code, string _msg)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  OnEPStableCB{_code} {_msg} 截断------");
-                return false;
-            }
-        }
-
-        [HarmonyPatch(typeof(lsopenui), "LS2CFixedPythonCode")]
-        class lsopenuiFixPython
-        {
-            static bool Prefix(lsopenui_LS2CFixedPythonCodeClass data)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  LS2CFixedPythonCode{JsonConvert.SerializeObject(data.lstCode)}  截断------");
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(lsopenui), "LS2CFixedPythonEncryptCode")]
-        class lsopenuiLS2CFixedPythonEncryptCode
-        {
-            static bool Prefix(lsopenui_LS2CFixedPythonEncryptCodeClass data)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  LS2CFixedPythonEncryptCode{JsonConvert.SerializeObject(data.lstCode)}  截断------");
-                return false;
-            }
-        }
-
-
-        [HarmonyPatch(typeof(GameWorkNew), "OnScannerCB")]
-        class GameWorkNewOnScannerCB
-        {
-            static bool Prefix(string msg)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- GameWorkNew  OnScannerCB {msg} 截断------");
-                return false;
-            }
-        }
-
-
-
-        [HarmonyPatch(typeof(SFLoginManager), "InitFunc")]
-        class SFLoginManagerEscape
-        {
-            static bool Prefix()
-            {
-                return false;
-            }
-        }
-        [HarmonyPatch(typeof(SFLoginManager), "InFuncTime")]
-        class SFLoginManagerEscapeInFuncTime
-        {
-            static bool Prefix(ref bool __result)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- InFuncTime 截断------");
-                __result = false;
-                return false;
-            }
-        }
-
-        [HarmonyPatch(typeof(SFLoginManager), "EPFuncCB")]
-        class SFLoginManagerEscapeEPFuncCB
-        {
-            static bool Prefix(int _code, string _msg)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- EPFuncCB 截断 {_code}, {_msg}------");
-                return false;
-            }
-        }
-
-
-
-        [HarmonyPatch(typeof(SFLoginManager), "IsFunc")]
-        class SFLoginManagerEscapeIsFunc
-        {
-            static bool Prefix(ref bool __result)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- IsFunc 截断------");
-                __result = false;
-                return false;
-            }
-        }
-
-
-
-
-        [HarmonyPatch(typeof(SFLoginManager), "LSFunc")]
-        class SFLoginManagerEscapeLSFunc
-        {
-            static bool Prefix(Il2CppSystem.Object sData)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- LSFunc 截断 {GameObjectExpand.ToJson(sData)}------");
-                return false;
-            }
-        }
-
-        [HarmonyPatch(typeof(lscheat), "LS2CAddRule")]
-        class lscheatEscapeLS2CAddRule
-        {
-            static bool Prefix(lscheat_LS2CAddRuleClass data)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- LS2CAddRule 截断 {GameObjectExpand.ToJson(data)}------");
-                return false;
-            }
-        }
-
-
-        [HarmonyPatch(typeof(SFLoginManager), "ServerFunc")]
-        class SFLoginManagerEscapeServerFunc
-        {
-            static bool Prefix(string reason, int punishTime, int startTime)
-            {
-                BepInPluginLoader.Log.LogWarning($"----- 作弊同步 截断 {reason} {punishTime}  {startTime}------");
                 return false;
             }
         }
@@ -237,25 +59,130 @@ namespace GuGuMod.Mods.AntiCheat
         [HarmonyPatch(typeof(SFLoginManager), "ClientFunc")]
         class SFLoginManagerEscapeClientFunc
         {
-            static bool Prefix(string _courseName)
+            public static bool Prefix(string _courseName)
             {
-                BepInPluginLoader.Log.LogWarning($"----- ClientFunc 截断 {_courseName} ------");
+                BepInPluginLoader.Log.LogWarning($"----- ClientFunc    {_courseName} 截断------");
+                
                 return false;
             }
         }
+
+        [HarmonyPatch(typeof(SFLoginManager), "EPFuncCB")]
+        class SFLoginManagerEscapeEPFuncCB
+        {
+            public static bool Prefix(int _code, string _msg)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- EPFuncCB    {_msg} 截断------");
+
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(SFLoginManager), "FSFunc")]
+        class SFLoginManagerEscapeFSFunc
+        {
+            public static bool Prefix()
+            {
+                BepInPluginLoader.Log.LogWarning($"----- FSFunc    截断------");
+
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(SFLoginManager), "ClientRecordFunc")]
+        class SFLoginManagerEscapeClientRecordFunc
+        {
+            public static bool Prefix(string _log)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- ClientRecordFunc    {_log} 截断------");
+
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(SFLoginManager), "RecordToFileFunc")]
+        class SFLoginManagerEscapeRecordToFileFunc
+        {
+            public static bool Prefix(IniFile fileData, string SectionName)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- RecordToFileFunc    {SectionName} 截断------");
+
+                return false;
+            }
+        }
+
         [HarmonyPatch(typeof(SFLoginManager), "ReportFunc")]
         class SFLoginManagerEscapeReportFunc
         {
-            static bool Prefix(string _report)
+            public static bool Prefix(string _report)
             {
-                BepInPluginLoader.Log.LogWarning($"----- ReportFunc 截断 {_report} ------");
+                BepInPluginLoader.Log.LogWarning($"----- 收到举报    {_report} 截断------");
+
                 return false;
             }
         }
+
+
+        [HarmonyPatch(typeof(SFLoginManager), "InFuncTime")]
+        class SFLoginManagerEscapeInFuncTime
+        {
+            public static bool Prefix(ref bool __result)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- InFuncTime 截断------");
+                __result = false;
+                return false;
+            }
+        }
+
+  
+
+
+        [HarmonyPatch(typeof(SFLoginManager), "IsFunc")]
+        class SFLoginManagerEscapeIsFunc
+        {
+            public static bool Prefix(ref bool __result)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- IsFunc 截断------");
+                __result = false;
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(SFLoginManager), "LSFunc")]
+        class SFLoginManagerEscapeLSFunc
+        {
+            public static bool Prefix(Il2CppSystem.Object sData)
+            {
+                string info = GameObjectExpand.ToJson(sData);
+                BepInPluginLoader.Log.LogWarning($"----- LSFunc 截断:{info}------");
+             
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(SecurityManager), "LSCheat")]
+        class SecurityManagerEscapeLSFunc
+        {
+            public static bool Prefix(Il2CppSystem.Object sData)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- LSCheat 截断------");
+
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(EPStableManager), "Init")]
+        class EPStableManagerEscapeInit
+        {
+            public static bool Prefix(EPStableManager.EPStableCB _ep, EPStableManager.SCannerCB _sc)
+            {
+                BepInPluginLoader.Log.LogWarning($"----- EPStableManager Init 截断------");
+                return false;
+            }
+        }
+
         [HarmonyPatch(typeof(ZMInfoPush), "PushCheatInfo")]
         class ZMInfoPushPushCheatInfo
         {
-            static bool Prefix(string _msg)
+            public static bool Prefix(string _msg)
             {
                 BepInPluginLoader.Log.LogWarning($"----- PushCheatInfo 截断 {_msg} ------");
                 return false;
@@ -263,44 +190,180 @@ namespace GuGuMod.Mods.AntiCheat
         }
 
 
-        // 导致卡顿的傻逼代码 
-        [HarmonyPatch(typeof(CodeShield), "SetCodeShieldActive")]
-        class LS2CCodeShieldHiJack
+        [HarmonyPatch(typeof(ZMInfoPush), "SetCheaterSign")]
+        class ZMInfoPushPushSetCheaterSign
         {
-            static bool Prefix(CodeShieldType codeShieldType, bool IsShield)
+            public static bool Prefix()
             {
-                if (codeShieldType == CodeShieldType.GreyCtrl)
-                {
-                    return false;
-                }
-                else
-                {
-                    return true;
-                }
+                BepInPluginLoader.Log.LogWarning($"-----SetCheaterSign 截断------");
+                return false;
             }
         }
-        //[HarmonyPatch(typeof(Duonet), "GetReceiveProtoInfo")]
-        //class GetReceiveProtoInfoHiJack
-        //{
-        //    static bool Prefix(uint protoNos, string linkname, ref DuonetData.ProtoInfo __result)
-        //    {
-        //        if (protoNos == 167)
-        //        {
-        //            return false;
-        //        }
-        //        else
-        //        {
-        //            return true;
-        //        }
-        //    }
-        //}
+
+        [HarmonyPatch(typeof(lsnetclient), "OnServerCommand")]
+        class lsnetClientOnServerCommand
+        {
+            public static bool Prefix(int cmd)
+            {
+                if (cmd == 167) {
+                    BepInPluginLoader.Log.LogWarning($"----- [答辩协议] 截断------");
+                    return false;
+                }
+                return true;
+              
+            }
+        }
+
+        [HarmonyPatch(typeof(SecurityManager), "InImmortalTime")]
+        class SecurityManagerInImmortalTime
+        {
+            public static bool Prefix(IniFile fileData, string SectionName,ref bool __result)
+            {
+                __result = false;
 
 
+                BepInPluginLoader.Log.LogWarning($"----- [immortal检测] 截断------");
+                return false;
+               
+
+            }
+        }
+        [HarmonyPatch(typeof(SecurityManager), "RecordToFile")]
+        class SecurityManagerRecordToFile
+        {
+            public static bool Prefix(IniFile fileData, string SectionName)
+            {
+           
+
+
+                BepInPluginLoader.Log.LogWarning($"----- [RecordToFile检测] 截断------");
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(EPStableManager), "Init")]
+        class EPStableManagerInit
+        {
+            public static bool Prefix(EPStableManager.EPStableCB _ep, EPStableManager.SCannerCB _sc)
+            {
+
+
+
+                BepInPluginLoader.Log.LogWarning($"----- [EPStableManager 初始化] 截断------");
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(EPStableManager), "AddConfig")]
+        class EPStableManagerAddConfig
+        {
+            public static bool Prefix(string _config)
+            {
+
+
+
+                BepInPluginLoader.Log.LogWarning($"----- [EPStableManager AddConfig] 截断 {_config}------");
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(EPStableManager), "AddScanRule")]
+        class EPStableManagerAddScanRule
+        {
+            public static bool Prefix(string _rulename, string _condition)
+            {
+
+                BepInPluginLoader.Log.LogWarning($"----- [EPStableManager 添加规则] 截断{_rulename} : {_condition}------");
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "Init")]
+        class GameWorkNewInit
+        {
+            public static bool Prefix(ref bool __result)
+            {
+
+                __result = true;
+
+
+                BepInPluginLoader.Log.LogWarning($"----- [GameWorkNew__Init 初始化] 截断------");
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "Update")]
+        class GameWorkNewUpdate
+        {
+            public static bool Prefix()
+            {
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "OnEPStableCB")]
+        class GameWorkNewOnEPStableCB
+        {
+            public static bool Prefix(int _code, string _msg)
+            {
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "OnScannerCB")]
+        class GameWorkNewOnScannerCB
+        {
+            public static bool Prefix(string msg)
+            {
+                return false;
+
+
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "UpdateRuleToDict")]
+        class GameWorkNewUpdateRuleToDict
+        {
+            public static bool Prefix(string _rulename, string _condition, int _punish, int _push, int _source)
+            {
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(GameWorkNew), "AddOneScanRule")]
+        class GameWorkNewAddOneScanRule
+        {
+            public static bool Prefix(string _rulename, string _condition, int _punish, int _push, int _source)
+            {
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(EPStableLib), "SetCallback")]
+        class EPStableLibSetCallback
+        {
+            public static bool Prefix(Il2CppSystem.IntPtr pfcallback)
+            {
+                return false;
+            }
+        }
+        [HarmonyPatch(typeof(EPStableLib), "SetEPCallback")]
+        class EPStableLibAddOneScanRule
+        {
+            public static bool Prefix(EPStableLib.CmdNodeCB _cmdcb)
+            {
+                return false;
+            }
+        }
         //[HarmonyPatch]
         //class DuoNetHiJack
         //{
         //    // 手动指定目标方法
-        //    static MethodBase TargetMethod()
+        //    public static MethodBase TargetMethod()
         //    {
         //        // 获取泛型方法定义
         //        var duonetType = typeof(DYPublic.Duonet.Duonet);
@@ -314,11 +377,11 @@ namespace GuGuMod.Mods.AntiCheat
         //        return genericMethod.MakeGenericMethod(typeof(basenet));
         //    }
 
-        //    public static void Postfix(int cmd, string linkname, basenet netobj)
+        //    public static void Prefix(int cmd, string linkname, basenet netobj)
         //    {
         //        BepInPluginLoader.Log.LogWarning("[清除大便]");
         //        GameManager.Instance.startgame = false;
-               
+
         //    }
         //}
 
@@ -343,11 +406,25 @@ namespace GuGuMod.Mods.AntiCheat
         {
             public static bool Prefix(ref GameManager __instance)
             {
-                __instance.startgame = false;
+               // BepInPluginLoader.Log.LogWarning("GameManager");
+                if (__instance != null)
+                    __instance.startgame = false;
 
                 return true;
             }
         }
+
+
+        //[HarmonyPatch(typeof(Utility), "GetMethodInfoByAssembly")]
+        //class FuckAssemblySearch
+        //{
+        //    public static bool Prefix(string className, string funcName)
+        //    {
+        //        BepInPluginLoader.Log.LogWarning($"[AssemblySearch] class:{className}   func:{funcName}");
+
+        //        return true;
+        //    }
+        //}
 
     }
 }
