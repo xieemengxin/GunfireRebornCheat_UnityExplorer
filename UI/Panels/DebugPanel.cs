@@ -29,6 +29,46 @@ namespace GuGuMod.UI.Panels
 
         protected override void ConstructPanelContent()
         {
+
+
+            // 自定义服务器
+            GameObject serverButton = UIFactory.CreateUIObject("serverButton", this.ContentRoot);
+            UIFactory.SetLayoutElement(serverButton, minHeight: 25, flexibleWidth: 9999);
+            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(serverButton, false, false, true, true, 5, 2, 2, 2, 2);
+
+            GameObject serverToggle = UIFactory.CreateToggle(serverButton, "RemoteServerSwitch", out Toggle svrToggle, out Text svrToggleText);
+            UIFactory.SetLayoutElement(serverToggle, minHeight: 25, minWidth: 150, flexibleWidth: 200);
+            svrToggleText.text = "远程服务器";
+            svrToggle.isOn = AttributeConfig.remoteServerSwitch.Value;
+            AttributeConfig.remoteServerSwitch.OnValueChanged += (bool val) => svrToggle.isOn = val;
+            svrToggle.onValueChanged.AddListener((bool val) => {
+                AttributeConfig.remoteServerSwitch.Value = val;
+            });
+
+            Text ipLabel = UIFactory.CreateLabel(serverButton, "ipLabel", "IP:");
+            UIFactory.SetLayoutElement(ipLabel.gameObject, minHeight: 25, minWidth: 25, flexibleWidth: 0);
+
+            InputFieldRef ipInput = UIFactory.CreateInputField(serverButton, "ServerIP", "服务器IP");
+            UIFactory.SetLayoutElement(ipInput.UIRoot, minHeight: 25, minWidth: 150, flexibleWidth: 400);
+            ipInput.Text = AttributeConfig.serverrIp.Value;
+            AttributeConfig.serverrIp.OnValueChanged += (string val) => ipInput.Text = val;
+            ipInput.OnValueChanged += (string val) => {
+                AttributeConfig.serverrIp.Value = val;
+            };
+
+            Text portLabel = UIFactory.CreateLabel(serverButton, "portLabel", "端口:");
+            UIFactory.SetLayoutElement(portLabel.gameObject, minHeight: 25, minWidth: 35, flexibleWidth: 0);
+
+            InputFieldRef portInput = UIFactory.CreateInputField(serverButton, "ServerPort", "端口");
+            UIFactory.SetLayoutElement(portInput.UIRoot, minHeight: 25, minWidth: 80, flexibleWidth: 100);
+            portInput.Text = AttributeConfig.serverPort.Value;
+            AttributeConfig.serverPort.OnValueChanged += (string val) => portInput.Text = val;
+            portInput.OnValueChanged += (string val) => {
+                AttributeConfig.serverPort.Value = val;
+            };
+
+
+
             //第一行
             GameObject buttonRow0 = UIFactory.CreateUIObject("buttonRow1", this.ContentRoot);
             UIFactory.SetLayoutElement(buttonRow0, minHeight: 25, flexibleWidth: 9999);

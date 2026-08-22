@@ -1,4 +1,5 @@
-﻿using Game;
+﻿using DYPublic.ZMPush;
+using Game;
 using GuGuMod.Mods.common;
 using GuGuMod.Mods.configs;
 using GuGuMod.Mods.Utils;
@@ -191,6 +192,8 @@ namespace GuGuMod.Mods
 
                 // 清除作弊信息
                 SecurityManager.Instance.ClearImmortal();
+                ZMInfoPush.isCheater = false;
+                ZMInfoPush.IsHasLimit = true;
                 BepInPluginLoader.Log.LogWarning($"------清除作弊记录-----");
 
             }

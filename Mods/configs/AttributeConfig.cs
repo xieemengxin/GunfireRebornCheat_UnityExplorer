@@ -37,6 +37,13 @@ namespace GuGuMod.Mods.configs
         public static ConfigElement<float> moveSpeedRatio;
 
         public static ConfigElement<bool> debugSwitch;
+
+        public static ConfigElement<bool> remoteServerSwitch;
+        public static ConfigElement<string> serverrIp;
+        public static ConfigElement<string> serverPort;
+
+
+
         public static void CreateConfigElements() {
             infiniteAmmo = new("无限子弹",
                 "无限子弹",
@@ -81,6 +88,10 @@ namespace GuGuMod.Mods.configs
 
 
             debugSwitch = new("调试开关", "调试开关", false);
+
+            remoteServerSwitch = new("自定义服务器", "自定义服务器", false);
+            serverrIp = new("服务器地址", "服务器地址","127.0.0.1");
+            serverPort = new("服务器端口", "服务器端口", "6357");
         }
 
     }

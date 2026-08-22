@@ -8,6 +8,7 @@ using EPUnity64Lib;
 using Game;
 using GameWorkDllNS;
 using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSystem;
 using NetFunc;
 using Newtonsoft.Json;
@@ -35,7 +36,16 @@ namespace GuGuMod.Mods.AntiCheat
                 return true;
             }
         }
-
+        [HarmonyPatch(typeof(s2cnetwar), "GS2CConfirmFunc")]
+        class GS2CConfirmFuncEscape
+        {
+            public static bool Prefix(s2cnetwar_GS2CConfirmFuncClass data)
+            {
+                BepInPluginLoader.Log.LogWarning($"-----GS2CConfirmFunc 上报作弊，已截断------");
+           
+                return true;
+            }
+        }
         [HarmonyPatch(typeof(SecurityManager), "ClientRecord")]
         class ClientRecordEscape
         {
@@ -195,6 +205,7 @@ namespace GuGuMod.Mods.AntiCheat
         {
             public static bool Prefix()
             {
+        
                 BepInPluginLoader.Log.LogWarning($"-----SetCheaterSign 截断------");
                 return false;
             }
@@ -206,7 +217,7 @@ namespace GuGuMod.Mods.AntiCheat
             public static bool Prefix(int cmd)
             {
                 if (cmd == 167) {
-                    BepInPluginLoader.Log.LogWarning($"----- [答辩协议] 截断------");
+                    BepInPluginLoader.Log.LogWarning($"----- [卡顿答辩协议] 截断------");
                     return false;
                 }
                 return true;
@@ -359,31 +370,6 @@ namespace GuGuMod.Mods.AntiCheat
                 return false;
             }
         }
-        //[HarmonyPatch]
-        //class DuoNetHiJack
-        //{
-        //    // 手动指定目标方法
-        //    public static MethodBase TargetMethod()
-        //    {
-        //        // 获取泛型方法定义
-        //        var duonetType = typeof(DYPublic.Duonet.Duonet);
-        //        var genericMethod = duonetType.GetMethod("Receive",
-        //            BindingFlags.Public | BindingFlags.Static,
-        //            null,
-        //            new System.Type[] { typeof(int), typeof(string), System.Type.MakeGenericMethodParameter(0) },
-        //            null);
-
-        //        // 构造具体的泛型实例 Receive<basenet>
-        //        return genericMethod.MakeGenericMethod(typeof(basenet));
-        //    }
-
-        //    public static void Prefix(int cmd, string linkname, basenet netobj)
-        //    {
-        //        BepInPluginLoader.Log.LogWarning("[清除大便]");
-        //        GameManager.Instance.startgame = false;
-
-        //    }
-        //}
 
 
         [HarmonyPatch(typeof(ZMInfoPush), "Initinfo")]
@@ -405,7 +391,7 @@ namespace GuGuMod.Mods.AntiCheat
         class Fuck
         {
             public static bool Prefix(ref GameManager __instance)
-            {
+            {  // 这个傻逼函数会导致卡顿，不知道哪里下发的
                // BepInPluginLoader.Log.LogWarning("GameManager");
                 if (__instance != null)
                     __instance.startgame = false;
@@ -415,16 +401,48 @@ namespace GuGuMod.Mods.AntiCheat
         }
 
 
-        //[HarmonyPatch(typeof(Utility), "GetMethodInfoByAssembly")]
-        //class FuckAssemblySearch
-        //{
-        //    public static bool Prefix(string className, string funcName)
-        //    {
-        //        BepInPluginLoader.Log.LogWarning($"[AssemblySearch] class:{className}   func:{funcName}");
+        // ---------- ① 取日志：独立函数，直接截断 ----------
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LSManagerNS.netlsconnect), "S2CSendAppointLogFileNew")]
+        static bool BlockLogUpload()
+        {
+            BepInPluginLoader.Log.LogWarning("拦下 S2CSendAppointLogFileNew（服务器索要本地日志）");
+            return false;                      // 跳过原方法
+        }
+        // ① 偷看子命令，拦 2(杀进程) / 9(取日志)，其余原样放行
+        // 原型：static void LS2CSystem(NetFunc.basenet netobj)   ← 静态，参数名 netobj
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LSManagerNS.netlsconnect), nameof(LSManagerNS.netlsconnect.LS2CSystem))]
+        static bool FilterLS2CSystem(NetFunc.basenet netobj)
+        {
+            if (netobj == null) return true;
 
-        //        return true;
-        //    }
-        //}
+            Il2CppStructArray<byte> raw = netobj.GetPacketData();
+            if (raw == null) return true;               // 拿不到包就别动游标
 
+            int cmd = netobj.UnpackInt(1);
+            netobj.SetPacketDataForUnpack(raw, 0, 0);   // 游标归零，原方法照常从头读
+
+            switch (cmd)
+            {
+                case 2:
+                    BepInPluginLoader.Log.LogWarning("拦下 LS2CSystem cmd=2 (KILLGAMECHECKWORD)");
+                    return false;
+                case 9:
+                    BepInPluginLoader.Log.LogWarning("拦下 LS2CSystem cmd=9 (远程调取本地日志)");
+                    return false;
+                default:
+                    return true;
+            }
+        }
+
+        // ② 惩罚触发器 —— 字段在 NetFunc.lsnetclient 上，不是 netlsconnect
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(NetFunc.lsnetclient), MethodType.Constructor)]
+        static void DisablePunishTrigger(NetFunc.lsnetclient __instance)
+        {
+            __instance.MainProtoNo = -1;   // cmd 永不等于它 → 直接跳到正常分发，167 的 lsfight 不受影响
+            BepInPluginLoader.Log.LogInfo("已禁用 OnMainProtoNo 触发器");
+        }
     }
 }

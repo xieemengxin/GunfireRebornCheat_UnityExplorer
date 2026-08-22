@@ -136,6 +136,7 @@ namespace GuGuMod.Config
             AttributeConfig.CreateConfigElements();
             AimConfig.CreateConfigElements();
             HeroConfig.CreateConfigElements();
+            FSClientConfig.CreateConfigElements();
         }
     }
 }
