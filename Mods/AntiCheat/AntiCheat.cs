@@ -1,4 +1,5 @@
-﻿using DataHelper;
+﻿using BepInEx;
+using DataHelper;
 using DYPublic;
 using DYPublic.Duonet;
 using DYPublic.DYNet;
@@ -43,7 +44,7 @@ namespace GuGuMod.Mods.AntiCheat
             {
                 BepInPluginLoader.Log.LogWarning($"-----GS2CConfirmFunc 上报作弊，已截断------");
            
-                return true;
+                return false;
             }
         }
         [HarmonyPatch(typeof(SecurityManager), "ClientRecord")]
@@ -443,6 +444,162 @@ namespace GuGuMod.Mods.AntiCheat
         {
             __instance.MainProtoNo = -1;   // cmd 永不等于它 → 直接跳到正常分发，167 的 lsfight 不受影响
             BepInPluginLoader.Log.LogInfo("已禁用 OnMainProtoNo 触发器");
+        }
+
+
+
+
+
+
+        static int _seq;
+        static string _outDir;
+        static int _calls;
+        static string OutDir
+        {
+            get
+            {
+                if (_outDir == null)
+                    _outDir = Path.Combine(Paths.PluginPath, "gugu-dev-GuGuMod", "Hotfix");
+                return _outDir;
+            }
+        }
+        /// 每次写之前都建一遍，CreateDirectory 是幂等的，比依赖 Load() 里建一次可靠
+        static string Dir(string sub)
+        {
+            string p = sub == null ? OutDir : Path.Combine(OutDir, sub);
+            Directory.CreateDirectory(p);
+            return p;
+        }
+
+        // 用 __args 拿参数，绕开 Il2CppSystem.String / string 的类型匹配问题
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(GameLogic.EngineLogicLink), nameof(GameLogic.EngineLogicLink.CallPyFunc))]
+        static void Dump(object[] __args)
+        {
+            try
+            {
+                string func = __args != null && __args.Length > 0 ? __args[0]?.ToString() ?? "" : "";
+                string packet = __args != null && __args.Length > 1 ? __args[1]?.ToString() ?? "" : "";
+
+                // 前 20 次无条件打到控制台，先确认钩子到底有没有进来
+                if (++_calls <= 20)
+                    BepInPluginLoader.Log.LogInfo($"[CallPyFunc #{_calls}] {func}  len={packet.Length}");
+
+                Handle(func, packet);
+            }
+            catch (System.Exception e)
+            {
+                BepInPluginLoader.Log.LogError("dump 失败: " + e);   // 把完整异常打出来，别只看一行
+            }
+        }
+        static void Handle(string func, string packet)
+        {
+            // 先把每一次调用都记一笔，这样能看清到底有哪些通道在被用
+            string stamp = System.DateTime.Now.ToString("HHmmss_fff");
+            string line = $"[{stamp}] {func}  len={packet.Length}";
+            File.AppendAllText(Path.Combine(OutDir, "calls.log"), line + "\n", Encoding.UTF8);
+
+            // 只有代码下发通道才落盘，其余的调用量太大
+            bool isByteCode = func.EndsWith("UpdateLogicScriptByteCode", System.StringComparison.Ordinal);
+            bool isSource = func.EndsWith("UpdateLogicScript", System.StringComparison.Ordinal);
+            bool isEncrypted = func.EndsWith("UpdateLogicEncryptScript", System.StringComparison.Ordinal);
+            bool isPyExtend = func.IndexOf("pyextend", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+            if (!isByteCode && !isSource && !isEncrypted && !isPyExtend) return;
+
+            int n = ++_seq;
+            BepInPluginLoader.Log.LogWarning($"抓到代码下发 #{n}: {func}  ({packet.Length} 字符)");
+
+            // 原始 packet 一律留一份，解析逻辑万一有偏差还能回头看
+            File.WriteAllText(
+                Path.Combine(OutDir, "raw", $"{stamp}_{n}_{Safe(func)}.json"),
+                packet, Encoding.UTF8);
+
+            // packet 是 JsonConvert.SerializeObject(List<string>)，即 ["...","..."]
+            var items = ExtractJsonStrings(packet);
+            if (items.Count == 0)
+            {
+                BepInPluginLoader.Log.LogWarning("  packet 里没解出字符串，只留了 raw");
+                return;
+            }
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                string item = items[i];
+                string tag = $"{stamp}_{n}_{i}";
+
+                if (isSource)
+                {
+                    // 明文源码通道，直接就是 py
+                    File.WriteAllText(Path.Combine(OutDir, "source", tag + ".py"), item, Encoding.UTF8);
+                    BepInPluginLoader.Log.LogWarning("  -> source/" + tag + ".py");
+                    continue;
+                }
+
+                byte[] blob;
+                try { blob = System.Convert.FromBase64String(item.Trim()); }
+                catch
+                {
+                    File.WriteAllText(Path.Combine(OutDir, "source", tag + ".txt"), item, Encoding.UTF8);
+                    BepInPluginLoader.Log.LogWarning("  不是 base64，按文本存 source/" + tag + ".txt");
+                    continue;
+                }
+
+                if (isEncrypted)
+                {
+                    // DES-CBC/PKCS5 密文，交给 tools/decode_hotfix.py
+                    File.WriteAllBytes(Path.Combine(OutDir, "encrypted", tag + ".des"), blob);
+                    BepInPluginLoader.Log.LogWarning("  -> encrypted/" + tag + ".des（用 decode_hotfix.py 解）");
+                    continue;
+                }
+
+                // 字节码通道：blob 就是 marshal.dumps(code) 的结果，
+                // 补 12 字节 Python 3.6 pyc 头（magic 3379 + mtime + size）就能喂给 pycdc
+                byte[] pyc = new byte[12 + blob.Length];
+                pyc[0] = 0x33; pyc[1] = 0x0D; pyc[2] = 0x0D; pyc[3] = 0x0A;
+                System.Buffer.BlockCopy(blob, 0, pyc, 12, blob.Length);
+                File.WriteAllBytes(Path.Combine(OutDir, "bytecode", tag + ".pyc"), pyc);
+                BepInPluginLoader.Log.LogWarning($"  -> bytecode/{tag}.pyc（{blob.Length} 字节，marshal 首字节 0x{blob[0]:X2}）");
+            }
+        }
+
+        /// 从 ["a","b"] 里抠出字符串。不引 Newtonsoft，手扫足够且不会因依赖问题挂掉。
+        static List<string> ExtractJsonStrings(string s)
+        {
+            var outList = new List<string>();
+            var sb = new StringBuilder();
+            bool inStr = false, esc = false;
+            foreach (char c in s)
+            {
+                if (!inStr)
+                {
+                    if (c == '"') { inStr = true; sb.Clear(); }
+                    continue;
+                }
+                if (esc)
+                {
+                    switch (c)
+                    {
+                        case 'n': sb.Append('\n'); break;
+                        case 'r': sb.Append('\r'); break;
+                        case 't': sb.Append('\t'); break;
+                        default: sb.Append(c); break;
+                    }
+                    esc = false;
+                    continue;
+                }
+                if (c == '\\') { esc = true; continue; }
+                if (c == '"') { inStr = false; outList.Add(sb.ToString()); continue; }
+                sb.Append(c);
+            }
+            return outList;
+        }
+
+        static string Safe(string s)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in s) sb.Append(char.IsLetterOrDigit(c) ? c : '_');
+            return sb.ToString();
         }
     }
 }

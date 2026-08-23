@@ -848,5 +848,107 @@ namespace GuGuMod.Mods.Debug
             }
 
         }
+
+
+        /*
+       地图
+       */
+        internal static void dumpMap()
+        {
+            string filePath = Path.Combine(dumpPath, "LevelInfoData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.LevelInfoData.GetInstance().m_LevelIDInfoDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "LevelGMData.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.LevelGMData.GetInstance().m_LevelGMDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "LevelChoose.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.LevelInfoData.GetInstance().MIData, Formatting.Indented));
+                writer.Flush();
+            }
+
+            filePath = Path.Combine(dumpPath, "LevelAddition.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.LevelAdditionData.GetInstance().MIData, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "MapEffect.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.MapEffectData.GetInstance().m_Data, Formatting.Indented));
+                writer.Flush();
+            }
+            using (var writer = new StreamWriter(Path.Combine(dumpPath, "PassiveMap.json"), false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.PassiveMapData.GetInstance().PassiveMapDict, Formatting.Indented));
+                writer.Flush();
+            }
+            using (var writer = new StreamWriter(Path.Combine(dumpPath, "PassiveMapID.json"), false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.PassiveMapData.GetInstance().MapIDDict, Formatting.Indented));
+                writer.Flush();
+            }
+        }
+
+        /*
+       挑战
+       */
+        internal static void dumpRoomChallenge()
+        {
+            string filePath = Path.Combine(dumpPath, "ChallengePos.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.ChallengePosData.GetInstance().data, Formatting.Indented));
+                writer.Flush();
+            }
+            filePath = Path.Combine(dumpPath, "RoomChallenge.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.RoomChallengeData.GetInstance().allRoomChallengeData, Formatting.Indented));
+                writer.Flush();
+            }
+            using (var writer = new StreamWriter(Path.Combine(dumpPath, "DayChallengePlayItem.json"), false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.DayChallengeData.GetInstance().m_PlayItemData, Formatting.Indented));
+                writer.Flush();
+            }
+            using (var writer = new StreamWriter(Path.Combine(dumpPath, "DayChallengePlayTheme.json"), false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.DayChallengeData.GetInstance().m_PlayThemeData, Formatting.Indented));
+                writer.Flush();
+            }
+             filePath = Path.Combine(dumpPath, "Build.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.BuildData.GetInstance().MIData, Formatting.Indented));
+                writer.Flush();
+            }
+
+             filePath = Path.Combine(dumpPath, "FightNpc.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.FightNpcData.GetInstance().m_FightNpcDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+             filePath = Path.Combine(dumpPath, "Reward.json");
+            using (var writer = new StreamWriter(filePath, false, Encoding.UTF8))
+            {
+                writer.Write(JsonConvert.SerializeObject(DataHelper.RewardData.GetInstance().m_RewardDataDict, Formatting.Indented));
+                writer.Flush();
+            }
+
+
+        }
     }
 }

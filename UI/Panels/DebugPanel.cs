@@ -94,6 +94,8 @@ namespace GuGuMod.UI.Panels
             dumpCareerButton.OnClick += () =>
             {
                 Debug.DumpCareerData();
+                Debug.dumpRoomChallenge();
+                Debug.dumpMap();
             };
 
             //Dump英雄技能
