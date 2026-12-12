@@ -59,6 +59,7 @@ public static class GuGuCore
         });
 
 
+        Mods.GameplayModules.Init();
         UERuntimeHelper.Init();
         GuGuBehaviour.Setup();
         UnityCrashPrevention.Init();

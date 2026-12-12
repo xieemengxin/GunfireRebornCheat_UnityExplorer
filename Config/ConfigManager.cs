@@ -132,6 +132,9 @@ namespace GuGuMod.Config
                 "For example, to blacklist Camera.main, you would add 'UnityEngine.Camera.main;'",
                 "");
 
+            Mods.configs.AttributeConfig.CreateConfigElements();
+            Mods.configs.AimConfig.CreateConfigElements();
+            Mods.configs.HeroConfig.CreateConfigElements();
         }
     }
 }

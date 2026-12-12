@@ -13,6 +13,9 @@ namespace GuGuMod.UI
         public enum Panels
         {
             ConsoleLog = 0,
+            Common = 1,
+            Heros = 2,
+            Aim = 4,
             Debug = 5
         }
 
@@ -75,6 +78,11 @@ namespace GuGuMod.UI
             CreateTopNavBar();
             // This could be automated with Assembly.GetTypes(),
             // but the order is important and I'd have to write something to handle the order.
+            UIPanels.Add(Panels.Common, new CommonPanel(UiBase));
+            UIPanels.Add(Panels.Aim, new AimPanel(UiBase));
+            var heroPanel = new HeroPanel(UiBase);
+            UIPanels.Add(Panels.Heros, heroPanel);
+            Mods.GameplayModules.AttachHeroPanel(heroPanel);
             UIPanels.Add(Panels.ConsoleLog, new LogPanel(UiBase));
 
             UIPanels.Add(Panels.Debug, new DebugPanel(UiBase));
