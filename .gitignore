@@ -361,3 +361,12 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+/bin/
+/obj/
+/interop/*
+!/interop/.gitkeep
+!/lib/
+!/lib/core/*.dll
+!/lib/plugins/*.dll
+!/lib/licenses/*.zip

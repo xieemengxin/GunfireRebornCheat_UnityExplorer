@@ -9,7 +9,6 @@ global using UniverseLib;
 global using UniverseLib.Utility;
 
 using GuGuMod.Config;
-using GuGuMod.Mods;
 using GuGuMod.Runtime;
 using GuGuMod.UI;
 using GuGuMod.UI.Panels;
@@ -60,7 +59,6 @@ public static class GuGuCore
         });
 
 
-        CheatLoader.Init();
         UERuntimeHelper.Init();
         GuGuBehaviour.Setup();
         UnityCrashPrevention.Init();

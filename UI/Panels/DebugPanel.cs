@@ -1,13 +1,6 @@
-﻿using GuGuMod.Mods.configs;
-using GuGuMod.Mods.Debug;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UniverseLib.UI;
 using UniverseLib.UI.Models;
-using Debug = GuGuMod.Mods.Debug.Debug;
+using GuGuMod.Diagnostics;
 
 namespace GuGuMod.UI.Panels
 {
@@ -31,59 +24,6 @@ namespace GuGuMod.UI.Panels
         {
 
 
-            // 自定义服务器
-            GameObject serverButton = UIFactory.CreateUIObject("serverButton", this.ContentRoot);
-            UIFactory.SetLayoutElement(serverButton, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(serverButton, false, false, true, true, 5, 2, 2, 2, 2);
-
-            GameObject serverToggle = UIFactory.CreateToggle(serverButton, "RemoteServerSwitch", out Toggle svrToggle, out Text svrToggleText);
-            UIFactory.SetLayoutElement(serverToggle, minHeight: 25, minWidth: 150, flexibleWidth: 200);
-            svrToggleText.text = "远程服务器";
-            svrToggle.isOn = AttributeConfig.remoteServerSwitch.Value;
-            AttributeConfig.remoteServerSwitch.OnValueChanged += (bool val) => svrToggle.isOn = val;
-            svrToggle.onValueChanged.AddListener((bool val) => {
-                AttributeConfig.remoteServerSwitch.Value = val;
-            });
-
-            Text ipLabel = UIFactory.CreateLabel(serverButton, "ipLabel", "IP:");
-            UIFactory.SetLayoutElement(ipLabel.gameObject, minHeight: 25, minWidth: 25, flexibleWidth: 0);
-
-            InputFieldRef ipInput = UIFactory.CreateInputField(serverButton, "ServerIP", "服务器IP");
-            UIFactory.SetLayoutElement(ipInput.UIRoot, minHeight: 25, minWidth: 150, flexibleWidth: 400);
-            ipInput.Text = AttributeConfig.serverrIp.Value;
-            AttributeConfig.serverrIp.OnValueChanged += (string val) => ipInput.Text = val;
-            ipInput.OnValueChanged += (string val) => {
-                AttributeConfig.serverrIp.Value = val;
-            };
-
-            Text portLabel = UIFactory.CreateLabel(serverButton, "portLabel", "端口:");
-            UIFactory.SetLayoutElement(portLabel.gameObject, minHeight: 25, minWidth: 35, flexibleWidth: 0);
-
-            InputFieldRef portInput = UIFactory.CreateInputField(serverButton, "ServerPort", "端口");
-            UIFactory.SetLayoutElement(portInput.UIRoot, minHeight: 25, minWidth: 80, flexibleWidth: 100);
-            portInput.Text = AttributeConfig.serverPort.Value;
-            AttributeConfig.serverPort.OnValueChanged += (string val) => portInput.Text = val;
-            portInput.OnValueChanged += (string val) => {
-                AttributeConfig.serverPort.Value = val;
-            };
-
-
-
-            //第一行
-            GameObject buttonRow0 = UIFactory.CreateUIObject("buttonRow1", this.ContentRoot);
-            UIFactory.SetLayoutElement(buttonRow0, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow0, false, false, true, true, 5, 2, 2, 2, 2);
-
-            GameObject unityToggle = UIFactory.CreateToggle(buttonRow0, "DEBUGSwitch", out Toggle toggle, out Text toggleText);
-            UIFactory.SetLayoutElement(unityToggle, minHeight: 25, minWidth: 150, flexibleWidth: 650);
-            toggleText.text = "调试开关（别开）";
-            toggle.isOn = AttributeConfig.debugSwitch.Value;
-            AttributeConfig.debugSwitch.OnValueChanged += (bool val) => toggle.isOn = val;
-            toggle.onValueChanged.AddListener((bool val) => {
-                AttributeConfig.debugSwitch.Value = val;
-            });
-
-            //第一行
             GameObject buttonRow1 = UIFactory.CreateUIObject("buttonRow1", this.ContentRoot);
             UIFactory.SetLayoutElement(buttonRow1, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow1, false, false, true, true, 5, 2, 2, 2, 2);
@@ -93,9 +33,9 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpCareerButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpCareerButton.OnClick += () =>
             {
-                Debug.DumpCareerData();
-                Debug.dumpRoomChallenge();
-                Debug.dumpMap();
+                GameDataExport.DumpCareerData();
+                GameDataExport.dumpRoomChallenge();
+                GameDataExport.dumpMap();
             };
 
             //Dump英雄技能
@@ -103,7 +43,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpCareerSkillButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpCareerSkillButton.OnClick += () =>
             {
-                Debug.DumpCareerSkillData();
+                GameDataExport.DumpCareerSkillData();
             };
 
 
@@ -112,7 +52,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpThrowSkillButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpThrowSkillButton.OnClick += () =>
             {
-                Debug.DumpThrowSkillData();
+                GameDataExport.DumpThrowSkillData();
             };
 
 
@@ -129,7 +69,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpItemButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpItemButton.OnClick += () =>
             {
-                Debug.DumpItemData();
+                GameDataExport.DumpItemData();
             };
 
 
@@ -138,7 +78,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpTalentButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpTalentButton.OnClick += () =>
             {
-                Debug.DumpTalentData();
+                GameDataExport.DumpTalentData();
             };
 
             //秘券
@@ -146,7 +86,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpRelicButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpRelicButton.OnClick += () =>
             {
-                Debug.DumpRelicData();
+                GameDataExport.DumpRelicData();
             };
 
             //第3行
@@ -159,7 +99,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpInscriptionButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpInscriptionButton.OnClick += () =>
             {
-                Debug.DumpInscriptionData();
+                GameDataExport.DumpInscriptionData();
             };
 
             //灵佑
@@ -167,7 +107,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpBenedicationButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpBenedicationButton.OnClick += () =>
             {
-                Debug.DumpBenedictionData();
+                GameDataExport.DumpBenedictionData();
             };
 
             //秘券天赋体系
@@ -175,7 +115,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpRelicTalentButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100,flexibleWidth:650);
             dumpRelicTalentButton.OnClick += () =>
             {
-                Debug.DumpRelicTalentData();
+                GameDataExport.DumpRelicTalentData();
             };
 
 
@@ -189,21 +129,21 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpPetButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpPetButton.OnClick += () =>
             {
-                Debug.DumpPetData();
+                GameDataExport.DumpPetData();
             };
 
             ButtonRef dumpPetAbilityButton = UIFactory.CreateButton(buttonRow4, "Dump_PetAbility", "Dump 宠物能力");
             UIFactory.SetLayoutElement(dumpPetAbilityButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpPetAbilityButton.OnClick += () =>
             {
-                Debug.DumpPetAbility();
+                GameDataExport.DumpPetAbility();
             };
 
             ButtonRef dumpMonsterButton = UIFactory.CreateButton(buttonRow4, "Dump_Monster", "Dump 怪物");
             UIFactory.SetLayoutElement(dumpMonsterButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpMonsterButton.OnClick += () =>
             {
-                Debug.DumpMonster();
+                GameDataExport.DumpMonster();
             };
 
 
@@ -216,21 +156,21 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpHeroReleButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpHeroReleButton.OnClick += () =>
             {
-                Debug.DumpHeroRelevance();
+                GameDataExport.DumpHeroRelevance();
             };
 
             ButtonRef dumpEnhanceButton = UIFactory.CreateButton(buttonRow5, "Dump_Enhance", "Dump 强化");
             UIFactory.SetLayoutElement(dumpEnhanceButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpEnhanceButton.OnClick += () =>
             {
-                Debug.DumpEnhance();
+                GameDataExport.DumpEnhance();
             };
 
             ButtonRef dumpCommonActiveSkillButton = UIFactory.CreateButton(buttonRow5, "Dump_CommonActiveSkill", "Dump 普通技能");
             UIFactory.SetLayoutElement(dumpCommonActiveSkillButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpCommonActiveSkillButton.OnClick += () =>
             {
-                Debug.DumpCommonActiveSkill();
+                GameDataExport.DumpCommonActiveSkill();
             };
 
             //第6行
@@ -242,14 +182,14 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpAttackSkillButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpAttackSkillButton.OnClick += () =>
             {
-                Debug.DumpAttackSkillData();
+                GameDataExport.DumpAttackSkillData();
             };
 
             ButtonRef dumpAttrEnumButton = UIFactory.CreateButton(buttonRow6, "Dump_AttrEnum", "Dump 属性枚举");
             UIFactory.SetLayoutElement(dumpAttrEnumButton.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpAttrEnumButton.OnClick += () =>
             {
-                Debug.DumpAttrEnumData();
+                GameDataExport.DumpAttrEnumData();
             };
 
 
@@ -262,21 +202,21 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpState.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpState.OnClick += () =>
             {
-                Debug.dumpState();
+                GameDataExport.dumpState();
             };
 
             ButtonRef dumpSeasonTalent = UIFactory.CreateButton(buttonRow7, "dumpSeasonTalent", "Dump 赛季天赋");
             UIFactory.SetLayoutElement(dumpSeasonTalent.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpSeasonTalent.OnClick += () =>
             {
-                Debug.dumpSeasonTalent();
+                GameDataExport.dumpSeasonTalent();
             };
 
             ButtonRef dumpDeviceSkill = UIFactory.CreateButton(buttonRow7, "dumpDeviceSkill", "Dump DeviceSkill");
             UIFactory.SetLayoutElement(dumpDeviceSkill.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpDeviceSkill.OnClick += () =>
             {
-                Debug.dumpDeviceSkill();
+                GameDataExport.dumpDeviceSkill();
             };
 
 
@@ -290,7 +230,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpPet.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpPet.OnClick += () =>
             {
-                Debug.dumpPet();
+                GameDataExport.dumpPet();
             };
 
 
@@ -298,7 +238,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpS5CardPack.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpS5CardPack.OnClick += () =>
             {
-                Debug.dumpS5CardPack();
+                GameDataExport.dumpS5CardPack();
             };
 
            
@@ -313,14 +253,14 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpDice.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpDice.OnClick += () =>
             {
-                Debug.dumpDice();
+                GameDataExport.dumpDice();
             };
 
             ButtonRef dumpStone = UIFactory.CreateButton(buttonRow9, "dumpStone", "Dump S7 Stone");
             UIFactory.SetLayoutElement(dumpStone.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpStone.OnClick += () =>
             {
-                Debug.dumpS7_stone();
+                GameDataExport.dumpS7_stone();
             };
 
 
@@ -328,14 +268,14 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpEnhace.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpEnhace.OnClick += () =>
             {
-                Debug.dumpEnhace();
+                GameDataExport.dumpEnhace();
             };
 
             ButtonRef dumpMonsterRelicData = UIFactory.CreateButton(buttonRow9, "dumpMonsterRelicData", "Dump MonsterRelicData");
             UIFactory.SetLayoutElement(dumpMonsterRelicData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpMonsterRelicData.OnClick += () =>
             {
-                Debug.dumpMonsterRelicData();
+                GameDataExport.dumpMonsterRelicData();
             };
 
 
@@ -349,22 +289,9 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpNPC.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpNPC.OnClick += () =>
             {
-                Debug.dumpNPC();
+                GameDataExport.dumpNPC();
             };
 
-            //第11行
-            GameObject buttonRow11 = UIFactory.CreateUIObject("buttonRow11", this.ContentRoot);
-            UIFactory.SetLayoutElement(buttonRow11, minHeight: 25, flexibleWidth: 9999);
-            UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow11, false, false, true, true, 5, 2, 2, 2, 2);
-
-            ButtonRef archiveKey = UIFactory.CreateButton(buttonRow11, "dumpArchiveKey", "存档Key解密");
-            UIFactory.SetLayoutElement(archiveKey.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
-            archiveKey.OnClick += () =>
-            {
-                Debug.dumpArchiveKey();
-            };
-
-            //第12行
             GameObject buttonRow12 = UIFactory.CreateUIObject("buttonRow12", this.ContentRoot);
             UIFactory.SetLayoutElement(buttonRow12, minHeight: 25, flexibleWidth: 9999);
             UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(buttonRow12, false, false, true, true, 5, 2, 2, 2, 2);
@@ -373,14 +300,14 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpSeasonTask.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpSeasonTask.OnClick += () =>
             {
-                Debug.dumpSeasonTask();
+                GameDataExport.dumpSeasonTask();
             };
 
             ButtonRef dumpWeaponSkins = UIFactory.CreateButton(buttonRow12, "dump武器皮肤", "武器皮肤数据");
             UIFactory.SetLayoutElement(dumpWeaponSkins.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpWeaponSkins.OnClick += () =>
             {
-                Debug.dumpWeaponSkins();
+                GameDataExport.dumpWeaponSkins();
             };
 
 
@@ -388,7 +315,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpForbidData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpForbidData.OnClick += () =>
             {
-                Debug.dumpForbid();
+                GameDataExport.dumpForbid();
             };
 
 
@@ -401,7 +328,7 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpUnlockData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpUnlockData.OnClick += () =>
             {
-                Debug.dumpUnlock();
+                GameDataExport.dumpUnlock();
             };
 
 
@@ -409,28 +336,28 @@ namespace GuGuMod.UI.Panels
             UIFactory.SetLayoutElement(dumpStandByAction.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpStandByAction.OnClick += () =>
             {
-                Debug.dumpStandByAction();
+                GameDataExport.dumpStandByAction();
             };
 
             ButtonRef dumpEmotion = UIFactory.CreateButton(buttonRow13, "表情", "表情");
             UIFactory.SetLayoutElement(dumpEmotion.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpEmotion.OnClick += () =>
             {
-                Debug.dumpEmotion();
+                GameDataExport.dumpEmotion();
             };
 
             ButtonRef dumpFrameData = UIFactory.CreateButton(buttonRow13, "边框", "边框");
             UIFactory.SetLayoutElement(dumpFrameData.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpFrameData.OnClick += () =>
             {
-                Debug.dumpFrameData();
+                GameDataExport.dumpFrameData();
             };
 
             ButtonRef dumpSeasonShop = UIFactory.CreateButton(buttonRow13, "dumpSeasonShop", "赛季商店");
             UIFactory.SetLayoutElement(dumpSeasonShop.Component.gameObject, minHeight: 23, flexibleHeight: 0, minWidth: 100, flexibleWidth: 650);
             dumpSeasonShop.OnClick += () =>
             {
-                Debug.dumpSeasonShop();
+                GameDataExport.dumpSeasonShop();
             };
         }
     }

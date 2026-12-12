@@ -59,18 +59,18 @@ namespace GuGuMod.UI.Panels
         {
             string fileName = $"GuGuMod {DateTime.Now:u}.txt";
             fileName = IOUtility.EnsureValidFilename(fileName);
-            string path = Path.Combine(GuGuCore.ExplorerFolder, "Logs");
+            string path = Directory.CreateDirectory(Path.Combine(GuGuCore.ExplorerFolder, "Logs")).FullName;
             CurrentStreamPath = IOUtility.EnsureValidFilePath(Path.Combine(path, fileName));
 
             // clean old log(s)  
-            string[] files = Directory.GetFiles(path);
+            string[] files = Directory.GetFiles(path, "GuGuMod *.txt");
 
             if (files.Length >= 10)
             {
                 List<string> sorted = files.ToList();
                 sorted.Sort();
                 for (int i = 0; i < files.Length - 9; i++)
-                    File.Delete(files[i]);
+                    File.Delete(sorted[i]);
             }
 
    

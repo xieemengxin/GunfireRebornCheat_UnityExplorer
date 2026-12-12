@@ -1,5 +1,4 @@
-﻿using GuGuMod.Mods.configs;
-using GuGuMod.UI;
+﻿using GuGuMod.UI;
 
 namespace GuGuMod.Config
 {
@@ -133,10 +132,6 @@ namespace GuGuMod.Config
                 "For example, to blacklist Camera.main, you would add 'UnityEngine.Camera.main;'",
                 "");
 
-            AttributeConfig.CreateConfigElements();
-            AimConfig.CreateConfigElements();
-            HeroConfig.CreateConfigElements();
-            FSClientConfig.CreateConfigElements();
         }
     }
 }

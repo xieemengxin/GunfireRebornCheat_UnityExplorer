@@ -4,7 +4,6 @@ using BepInEx.Logging;
 using HarmonyLib;
 using GuGuMod.Config;
 using GuGuMod.Loader.BIE;
-using BepInEx.Unity.IL2CPP;
 
 #if CPP
 #if BIPUNITY

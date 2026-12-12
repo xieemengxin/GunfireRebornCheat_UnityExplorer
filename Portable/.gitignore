@@ -1,8 +1,0 @@
-/bin/
-/obj/
-/interop/*
-!/interop/.gitkeep
-!/lib/
-!/lib/core/*.dll
-!/lib/plugins/*.dll
-!/lib/licenses/*.zip

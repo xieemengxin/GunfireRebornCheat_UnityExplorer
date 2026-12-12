@@ -12,14 +12,8 @@ namespace GuGuMod.UI
     {
         public enum Panels
         {
-           ConsoleLog,
-           Common,
-           Heros,
-           GMPro,
-           Aim,
-           Debug,
-           Verification
-
+            ConsoleLog = 0,
+            Debug = 5
         }
 
         public enum VerticalAnchor
@@ -81,14 +75,9 @@ namespace GuGuMod.UI
             CreateTopNavBar();
             // This could be automated with Assembly.GetTypes(),
             // but the order is important and I'd have to write something to handle the order.
-            UIPanels.Add(Panels.Common, new CommonPanel(UiBase));
-            UIPanels.Add(Panels.Aim, new AimPanel(UiBase));
-            UIPanels.Add(Panels.Heros, new HeroPanel(UiBase));
-            UIPanels.Add(Panels.GMPro, new GMProPanel(UiBase));
             UIPanels.Add(Panels.ConsoleLog, new LogPanel(UiBase));
-            UIPanels.Add(Panels.Debug, new DebugPanel(UiBase));
 
-            BepInPluginLoader.Log.LogWarning("添加Panel完毕");
+            UIPanels.Add(Panels.Debug, new DebugPanel(UiBase));
 
             // Call some initialize methods
             Notification.Init(UIRoot);
